@@ -237,7 +237,13 @@ repeat of that forensic record.
   allowlist is empty since 2026-10-21 (it had 2 entries, `type` and `value`,
   which these two workarounds now remove); `KNOWN_OWN_SHAPES_VIOLATIONS` (our
   generated shapes alone) keeps the five that show the same bugs and the
-  class_uri/slot_uri sharing behind them.
+  class_uri/slot_uri sharing behind them. **A fourth workaround, 2026-11-27**
+  (sixteenth finding of `docs/architecture-verification.md`): dcat-ap-plus's
+  slots that share a predicate (`dcterms:relation`: qualitative and quantitative
+  attributes; `prov:used`: entities and the realized plan) produced conflicting
+  `sh:class` property shapes, so no attribute node and no used entity could
+  validate on an Activity; they are now one `sh:or`. To raise upstream on
+  dcat-ap-plus (the shared `slot_uri`s are the cause).
 - **HealthDCAT-AP itself is still moving** (open upstream issues, read on
   2026-10-21 at https://code.europa.eu/healthdataeu/healthdcat-ap/-/issues).
   What each would change here: #43 (the shape without `sh:path`; our loader

@@ -82,9 +82,9 @@ from pathlib import Path
 
 from linkml.generators.shaclgen import ShaclGenerator
 from linkml_merge_toolkit.shacl_merge import blank_closure, filtered_shapes_graph, targeted_classes
-from rdflib import BNode, Graph, Namespace, URIRef
+from rdflib import BNode, Graph, Literal, Namespace, URIRef
 from rdflib.collection import Collection
-from rdflib.namespace import OWL, RDF
+from rdflib.namespace import OWL, RDF, XSD
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SCHEMA_PATH = REPO_ROOT / "src" / "health_dcat_ap_plus" / "schema" / "health_dcat_ap_plus.yaml"
@@ -333,10 +333,110 @@ def accept_concept_as_activity_type(g: Graph) -> int:
     return n
 
 
+#: What merge_conflicting_class_constraints knows how to combine; any other
+#: constraint on such a property shape makes it raise instead of dropping it.
+_MERGEABLE_PROPERTY_CONSTRAINTS = {SH.path, SH["class"], SH.nodeKind, SH.minCount, SH.maxCount, SH.order, SH.description, SH.name}
+
+
+MERGED_DESCRIPTION = (
+    "Several slots share this predicate; a value is valid if it matches one of the options "
+    "(scripts/gen_merged_shacl.py, merge_conflicting_class_constraints)."
+)
+
+
+def merge_conflicting_class_constraints(g: Graph) -> int:
+    """dcat-ap-plus reuses one predicate URI for several slots with different
+    ranges (dcterms:relation: has_qualitative_attribute -> QualitativeAttribute,
+    has_quantitative_attribute -> QuantitativeAttribute; prov:used:
+    had_input_entity / evaluated_entity -> Entity, realized_plan -> Plan), and
+    LinkML emits one property shape per slot. SHACL requires EVERY value to
+    satisfy EVERY property shape, so a value of dcterms:relation had to be a
+    prov:Entity AND a qudt:Quantity, and a prov:used value a prov:Entity AND a
+    prov:Plan: no attribute or used entity of either kind could validate
+    (seen on prov:Activity, prov:Agent, prov:Entity and prov:SoftwareAgent;
+    same family as linkml/linkml#3932, classes and slots sharing a URI).
+
+    Per node shape and path with property shapes of DIFFERENT sh:class, they
+    become one property shape with `sh:or` over the classes, each option keeping
+    its own sh:nodeKind (prov:used wants an IRI for an entity and allows a blank
+    node for a plan). A cardinality that belonged to one slot (realized_plan is
+    single-valued: sh:maxCount 1 on the whole path, which also capped the
+    entities) becomes a qualified count on that class alone
+    (sh:qualifiedValueShape + sh:qualifiedMaxCount), i.e. "at most one plan",
+    not "at most one value". Raises on a constraint it does not know how to
+    combine (see _MERGEABLE_PROPERTY_CONSTRAINTS), so a schema change cannot
+    silently lose one."""
+    n = 0
+    for shape in sorted(set(g.subjects(SH.property, None)), key=str):
+        by_path: dict = {}
+        for ps in g.objects(shape, SH.property):
+            path = g.value(ps, SH.path)
+            if path is not None:
+                by_path.setdefault(path, []).append(ps)
+        for path, pss in sorted(by_path.items(), key=lambda item: str(item[0])):
+            if len({c for ps in pss for c in g.objects(ps, SH["class"])}) < 2:
+                continue
+            variants: dict = {}
+            for ps in pss:
+                classes = list(g.objects(ps, SH["class"]))
+                unknown = {p for p in g.predicates(ps, None) if p not in _MERGEABLE_PROPERTY_CONSTRAINTS}
+                if len(classes) != 1 or unknown:
+                    raise RuntimeError(
+                        f"cannot merge the property shapes on {path} of {shape}: one has {len(classes)} sh:class values "
+                        f"and unexpected constraints {sorted(str(p) for p in unknown)} -- extend "
+                        "merge_conflicting_class_constraints before trusting the merged shapes"
+                    )
+                variant = variants.setdefault(classes[0], {"nodeKind": set(), "min": set(), "max": set()})
+                variant["nodeKind"] |= set(g.objects(ps, SH.nodeKind))
+                variant["min"] |= {int(v) for v in g.objects(ps, SH.minCount)}
+                variant["max"] |= {int(v) for v in g.objects(ps, SH.maxCount)}
+            for cls, variant in variants.items():
+                if len(variant["nodeKind"]) > 1:
+                    raise RuntimeError(f"{cls} has different sh:nodeKind values on {path} of {shape}; decide which wins")
+
+            for ps in pss:  # the conflicting property shapes go ...
+                g.remove((shape, SH.property, ps))
+                for b in blank_closure(g, ps):
+                    for t in list(g.triples((b, None, None))):
+                        g.remove(t)
+            merged = BNode()  # ... and one property shape with an sh:or takes their place
+            g.add((shape, SH.property, merged))
+            g.add((merged, SH.path, path))
+            options = []
+            for cls in sorted(variants, key=str):
+                option = BNode()
+                g.add((option, SH["class"], cls))
+                for kind in variants[cls]["nodeKind"]:
+                    g.add((option, SH.nodeKind, kind))
+                options.append(option)
+            head = BNode()
+            Collection(g, head, options)
+            g.add((merged, SH["or"], head))
+            # No slot's own description: each belongs to one slot, this shape stands for all of them.
+            g.add((merged, SH.description, Literal(MERGED_DESCRIPTION)))
+            for cls in sorted(variants, key=str):  # a per-slot cardinality becomes a count of that class only
+                variant = variants[cls]
+                if not (variant["min"] or variant["max"]):
+                    continue
+                counted, qualified = BNode(), BNode()
+                g.add((shape, SH.property, counted))
+                g.add((counted, SH.path, path))
+                g.add((counted, SH.qualifiedValueShape, qualified))
+                g.add((qualified, SH["class"], cls))
+                if variant["max"]:
+                    g.add((counted, SH.qualifiedMaxCount, Literal(min(variant["max"]), datatype=XSD.integer)))
+                if variant["min"]:
+                    g.add((counted, SH.qualifiedMinCount, Literal(max(variant["min"]), datatype=XSD.integer)))
+            n += 1
+    return n
+
+
 GENERATOR_WORKAROUNDS = [
     ("rdf:type property shapes of ClassifierMixin (linkml#3931)", drop_rdf_type_property_shapes),
     ("required prov:value on every prov:Entity (linkml#3932)", relax_required_prov_value),
     ("prov:Activity dct:type accepts skos:Concept (healthdcat-ap#53)", accept_concept_as_activity_type),
+    ("one predicate, several slot ranges: sh:class on dct:relation and prov:used become an sh:or",
+     merge_conflicting_class_constraints),
 ]
 
 
@@ -386,7 +486,7 @@ LICENSE_HEADER = """\
 #      side (DataGeneratingActivity, AgenticEntity, Plan, and their
 #      subclasses) -- with NodeShapes for Dataset/Distribution/Agent/Catalog/
 #      vocabulary-term classes deliberately excluded, since the shapes above
-#      already own those, and three documented workarounds for what LinkML
+#      already own those, and four documented workarounds for what LinkML
 #      generates (scripts/gen_merged_shacl.py, GENERATOR_WORKAROUNDS).
 #
 # The controlled vocabularies the shapes check against (health-theme.rdf, ...)

@@ -1685,7 +1685,8 @@ for release 7.
    the 13 classes of `EXTERNAL_VOCABULARY_STUB_CLASSES`, which are the remaining
    judgment calls (terms authored in external vocabularies, whose real
    language-tagged `dct:title`/`dct:description` fail our `xsd:string` datatype);
-4. with three `GENERATOR_WORKAROUNDS` applied to what is left, each of which
+4. with four `GENERATOR_WORKAROUNDS` (the fourth was added later, see the
+   sixteenth finding) applied to what is left, each of which
    raises when it finds nothing to change (so the day LinkML fixes
    [#3931](https://github.com/linkml/linkml/issues/3931) or
    [#3932](https://github.com/linkml/linkml/issues/3932) it has to be deleted):
@@ -1697,7 +1698,8 @@ for release 7.
    example (documentation of that is open upstream, #53), and dcat-ap-plus
    wants a `DefinedTerm`. That last one widens the class check; it does *not*
    bind the activity to the health-activity table, which the official shapes
-   already do;
+   already do; and, the fourth, the `sh:class` constraints that several slots put
+   on one predicate (`dcterms:relation`, `prov:used`) become one `sh:or`;
 5. plus the official graph. `graph-guard.ttl` is not included: it keeps the
    hosted service from judging non-dataset documents, it is not a constraint on
    dataset metadata, and a shapes graph applied to a fragment would fail it for
@@ -1830,3 +1832,56 @@ engine on the official configuration has not been run: that needs the ITB
 validator image (Docker), not downloaded here. Worth telling Sciensano: their
 release-8 type reports 12 errors on HealthDCAT-AP's own example. Not done: that
 is theirs to hear, not ours to file.
+
+### A sixteenth finding: no attribute node and no used entity could validate on an Activity
+
+Found on 2026-11-27 while writing the next classes of ResHealth-DCAT-AP (a group
+of participants and an outcome, both entity-side, to hang on a study). Hand-built
+nodes on the fixture's data generating activity, against the merged shapes:
+
+| node on the activity | result before |
+|---|---|
+| `dcterms:relation` to a `prov:Entity` (a qualitative attribute) | `ClassConstraint relation` |
+| `dcterms:relation` to a `qudt:Quantity` (a quantitative attribute) | the class check passes, then the quantity shape's own results |
+| `prov:used` to an entity (IRI) | `ClassConstraint used` |
+| `prov:generated` to an entity | conforms |
+
+**Cause.** dcat-ap-plus reuses one predicate URI for slots with different ranges
+(a sibling of the `dcterms:relation` collision of the fourth and fifth
+port bugs, and of linkml/linkml#3932): `dcterms:relation` is `has_qualitative_attribute`
+(`QualitativeAttribute`, `prov:Entity`) **and** `has_quantitative_attribute`
+(`QuantitativeAttribute`, `qudt:Quantity`); `prov:used` is `had_input_entity` and
+`evaluated_entity` (`prov:Entity`) **and** `realized_plan` (`prov:Plan`, single
+valued). LinkML emits one property shape per slot, and a value must satisfy all of
+them: a `dcterms:relation` value had to be a `prov:Entity` *and* a `qudt:Quantity`,
+a `prov:used` value a `prov:Entity` *and* a `prov:Plan`, and `realized_plan`'s
+`maxCount 1` capped the whole path, entities included. Exactly five (node shape,
+path) pairs are affected, found by listing every path with property shapes of
+different `sh:class` in the generated shapes: `dcterms:relation` on `prov:Activity`,
+`prov:Agent`, `prov:Entity` and `prov:SoftwareAgent`, and `prov:used` on
+`prov:Activity`. Neither the fixture nor the official example puts a value on
+either predicate (it would have failed), which is why nothing showed it. It also means the attribute pattern (attributes through
+`has_qualitative_attribute`) could not validate anywhere on the Activity side.
+
+**The fix, the fourth workaround** (`merge_conflicting_class_constraints`): per
+node shape and path with property shapes of different `sh:class`, they become one
+property shape with `sh:or` over the classes. Each option keeps its own
+`sh:nodeKind` (a used entity must be an IRI, a plan may be a blank node), and a
+cardinality that belonged to one slot becomes a qualified count on that class
+(`realized_plan`: `sh:qualifiedValueShape [ sh:class prov:Plan ]` with
+`sh:qualifiedMaxCount 1`: at most one plan, any number of entities). It raises on
+any constraint it cannot combine and, like the others, when it finds nothing to
+change. The merged shape carries a neutral description instead of one slot's.
+Checked structurally against the previous file (blank-node labels ignored): 4
+node shapes of 114 differ, exactly those five property shapes and the one
+qualified count.
+
+**Result.** Qualitative and quantitative attributes, used entities, one plan and
+several entities all conform; a `dcterms:relation` or `prov:used` value of neither
+kind, an entity as a blank node and two plans each add exactly one result
+(`Or relation`, `Or used`, `QualifiedMaxCount used`). `tests/test_shacl_validation.py`:
+three unit tests of the rewrite on tiny graphs and ten cases on the fixture.
+
+**Not done.** Our own generated shapes alone still carry the conflicts (the merge
+repairs a copy); the upstream cause is dcat-ap-plus's shared `slot_uri`s, to be
+raised there.

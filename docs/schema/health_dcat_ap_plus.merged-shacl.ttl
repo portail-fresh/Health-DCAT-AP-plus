@@ -24,7 +24,7 @@
 #      side (DataGeneratingActivity, AgenticEntity, Plan, and their
 #      subclasses) -- with NodeShapes for Dataset/Distribution/Agent/Catalog/
 #      vocabulary-term classes deliberately excluded, since the shapes above
-#      already own those, and three documented workarounds for what LinkML
+#      already own those, and four documented workarounds for what LinkML
 #      generates (scripts/gen_merged_shacl.py, GENERATOR_WORKAROUNDS).
 #
 # The controlled vocabularies the shapes check against (health-theme.rdf, ...)
@@ -2028,11 +2028,6 @@ prov:SoftwareAgent a sh:NodeShape ;
             sh:nodeKind sh:Literal ;
             sh:order 2 ;
             sh:path dct:description ],
-        [ sh:class prov:Entity ;
-            sh:description "The slot to relate a qualitative attribute to an EvaluatedEntity, EvaluatedActivity or AgenticEntity" ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 4 ;
-            sh:path dct:relation ],
         [ sh:class prov:SoftwareAgent ;
             sh:description "The slot to specify parts of a Software that are themselves Software." ;
             sh:nodeKind sh:IRI ;
@@ -2060,16 +2055,16 @@ prov:SoftwareAgent a sh:NodeShape ;
             sh:nodeKind sh:IRI ;
             sh:order 0 ;
             sh:path <https://w3id.org/nfdi-de/dcat-ap-plus/id> ],
-        [ sh:class <http://qudt.org/schema/qudt/Quantity> ;
-            sh:description "The slot to relate a quantitative attribute to an EvaluatedEntity, EvaluatedActivity or AgenticEntity" ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 5 ;
-            sh:path dct:relation ],
         [ sh:class adms:Identifier ;
             sh:description "A slot to provide a secondary identifier for a Software." ;
             sh:nodeKind sh:BlankNodeOrIRI ;
             sh:order 3 ;
-            sh:path adms:identifier ] ;
+            sh:path adms:identifier ],
+        [ sh:description "Several slots share this predicate; a value is valid if it matches one of the options (scripts/gen_merged_shacl.py, merge_conflicting_class_constraints)." ;
+            sh:or ( [ sh:class <http://qudt.org/schema/qudt/Quantity> ;
+                        sh:nodeKind sh:BlankNodeOrIRI ] [ sh:class prov:Entity ;
+                        sh:nodeKind sh:BlankNodeOrIRI ] ) ;
+            sh:path dct:relation ] ;
     sh:targetClass prov:SoftwareAgent .
 
 default2:DcatResource_Shape a sh:NodeShape ;
@@ -2119,6 +2114,30 @@ time:Instant a sh:NodeShape ;
             sh:order 1 ;
             sh:path dct:description ] ;
     sh:targetClass time:Instant .
+
+prov:Plan a sh:NodeShape ;
+    rdfs:comment "A piece of information that specifies how an activity has to be carried out by its agents including what kind of steps have to be taken and what kind of parameters have to be met/set." ;
+    sh:closed false ;
+    sh:ignoredProperties ( rdf:type ) ;
+    sh:property [ sh:class schema1:DefinedTerm ;
+            sh:description "This slot is described in more detail within the class in which it is used." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 2 ;
+            sh:path dct:type ],
+        [ sh:datatype xsd:string ;
+            sh:description "This slot is described in more detail within the class in which it is used." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 0 ;
+            sh:path dct:title ],
+        [ sh:datatype xsd:string ;
+            sh:description "This slot is described in more detail within the class in which it is used." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 1 ;
+            sh:path dct:description ] ;
+    sh:targetClass prov:Plan .
 
 :Distribution_Shape a sh:NodeShape ;
     rdfs:label "Distribution"@en ;
@@ -2251,16 +2270,35 @@ prov:Location a sh:NodeShape ;
             sh:path dct:description ] ;
     sh:targetClass prov:Location .
 
-prov:Plan a sh:NodeShape ;
-    rdfs:comment "A piece of information that specifies how an activity has to be carried out by its agents including what kind of steps have to be taken and what kind of parameters have to be met/set." ;
+<http://qudt.org/schema/qudt/Quantity> a sh:NodeShape ;
+    rdfs:comment "A quantifiable piece of information that is attributed to an Entity, Activity or AgenticEntity." ;
     sh:closed false ;
     sh:ignoredProperties ( rdf:type ) ;
     sh:property [ sh:class schema1:DefinedTerm ;
             sh:description "This slot is described in more detail within the class in which it is used." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:IRI ;
-            sh:order 2 ;
+            sh:order 5 ;
             sh:path dct:type ],
+        [ sh:datatype xsd:float ;
+            sh:description "The slot to provide the literal value of the QuantitativeAttribute." ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:order 2 ;
+            sh:path prov:value ],
+        [ sh:class schema1:DefinedTerm ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 4 ;
+            sh:path <http://qudt.org/schema/qudt/unit> ],
+        [ sh:class schema1:DefinedTerm ;
+            sh:description "The type of quality that is quantifiable according to the QUDT ontology." ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 3 ;
+            sh:path <http://qudt.org/schema/qudt/hasQuantityKind> ],
         [ sh:datatype xsd:string ;
             sh:description "This slot is described in more detail within the class in which it is used." ;
             sh:maxCount 1 ;
@@ -2273,7 +2311,7 @@ prov:Plan a sh:NodeShape ;
             sh:nodeKind sh:Literal ;
             sh:order 1 ;
             sh:path dct:description ] ;
-    sh:targetClass prov:Plan .
+    sh:targetClass <http://qudt.org/schema/qudt/Quantity> .
 
 eli:LegalResource a sh:NodeShape ;
     rdfs:comment "See [DCAT-AP specs:LegalResource](https://semiceu.github.io/DCAT-AP/releases/3.0.0/#LegalResource)" ;
@@ -2321,49 +2359,6 @@ foaf:Document a sh:NodeShape ;
             sh:path <https://w3id.org/nfdi-de/dcat-ap-plus/id> ] ;
     sh:targetClass foaf:Document .
 
-<http://qudt.org/schema/qudt/Quantity> a sh:NodeShape ;
-    rdfs:comment "A quantifiable piece of information that is attributed to an Entity, Activity or AgenticEntity." ;
-    sh:closed false ;
-    sh:ignoredProperties ( rdf:type ) ;
-    sh:property [ sh:class schema1:DefinedTerm ;
-            sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 5 ;
-            sh:path dct:type ],
-        [ sh:datatype xsd:float ;
-            sh:description "The slot to provide the literal value of the QuantitativeAttribute." ;
-            sh:maxCount 1 ;
-            sh:minCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 2 ;
-            sh:path prov:value ],
-        [ sh:class schema1:DefinedTerm ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 4 ;
-            sh:path <http://qudt.org/schema/qudt/unit> ],
-        [ sh:class schema1:DefinedTerm ;
-            sh:description "The type of quality that is quantifiable according to the QUDT ontology." ;
-            sh:maxCount 1 ;
-            sh:minCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 3 ;
-            sh:path <http://qudt.org/schema/qudt/hasQuantityKind> ],
-        [ sh:datatype xsd:string ;
-            sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 0 ;
-            sh:path dct:title ],
-        [ sh:datatype xsd:string ;
-            sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 1 ;
-            sh:path dct:description ] ;
-    sh:targetClass <http://qudt.org/schema/qudt/Quantity> .
-
 prov:Agent a sh:NodeShape ;
     rdfs:comment "A material instrument that is designed to perform a function primarily by means of its mechanical or electrical nature.",
         "An entity that is somehow responsible for an Activity to take place." ;
@@ -2382,16 +2377,6 @@ prov:Agent a sh:NodeShape ;
             sh:nodeKind sh:Literal ;
             sh:order 2 ;
             sh:path dct:description ],
-        [ sh:class prov:Entity ;
-            sh:description "The slot to relate a qualitative attribute to an EvaluatedEntity, EvaluatedActivity or AgenticEntity" ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 4 ;
-            sh:path dct:relation ],
-        [ sh:class prov:Entity ;
-            sh:description "The slot to relate a qualitative attribute to an EvaluatedEntity, EvaluatedActivity or AgenticEntity" ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 4 ;
-            sh:path dct:relation ],
         [ sh:class prov:Agent ;
             sh:description "The slot to specify parts of a Device that are themselves Devices." ;
             sh:nodeKind sh:IRI ;
@@ -2451,21 +2436,16 @@ prov:Agent a sh:NodeShape ;
             sh:nodeKind sh:IRI ;
             sh:order 0 ;
             sh:path <https://w3id.org/nfdi-de/dcat-ap-plus/id> ],
-        [ sh:class <http://qudt.org/schema/qudt/Quantity> ;
-            sh:description "The slot to relate a quantitative attribute to an EvaluatedEntity, EvaluatedActivity or AgenticEntity" ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 5 ;
-            sh:path dct:relation ],
-        [ sh:class <http://qudt.org/schema/qudt/Quantity> ;
-            sh:description "The slot to relate a quantitative attribute to an EvaluatedEntity, EvaluatedActivity or AgenticEntity" ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 5 ;
-            sh:path dct:relation ],
         [ sh:class adms:Identifier ;
             sh:description "A slot to provide a secondary identifier for a Device." ;
             sh:nodeKind sh:BlankNodeOrIRI ;
             sh:order 3 ;
-            sh:path adms:identifier ] ;
+            sh:path adms:identifier ],
+        [ sh:description "Several slots share this predicate; a value is valid if it matches one of the options (scripts/gen_merged_shacl.py, merge_conflicting_class_constraints)." ;
+            sh:or ( [ sh:class <http://qudt.org/schema/qudt/Quantity> ;
+                        sh:nodeKind sh:BlankNodeOrIRI ] [ sh:class prov:Entity ;
+                        sh:nodeKind sh:BlankNodeOrIRI ] ) ;
+            sh:path dct:relation ] ;
     sh:targetClass prov:Agent .
 
 :DateOrDateTimeDataType_Shape a sh:NodeShape ;
@@ -2473,422 +2453,6 @@ prov:Agent a sh:NodeShape ;
     rdfs:comment "Date time date disjunction shape checks that a datatype property receives a temporal value: date, dateTime, gYear or gYearMonth literal" ;
     sh:message "The values must be data typed as either xsd:date, xsd:dateTime, xsd:gYear or xsd:gYearMonth" ;
     sh:or ( [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] ) .
-
-prov:Activity a sh:NodeShape ;
-    rdfs:comment "An Activity (process) that has the objective to produce information (in form of a dataset) about another Activity or Entity.",
-        "An Activity that evaluates the data produced by another Activity.",
-        "An activity or process that is being evaluated in a DataGeneratingActivity.",
-        """DataGeneratingActivity, with qualified_association actually wired in -- was_generated_by can then carry PI/sponsor/funder-style agent roles on a real HealthDataset instance, not just document that the slot exists. Originally deferred as "specialization work" (the same line drawn for DatasetAttribution/HealthDataset): the reasoning was never "Activity-side classes belong exclusively downstream," it was "don't invent a class before there's a real need for it." This one is exactly as generic as Association itself -- no health-specific content, just DataGeneratingActivity plus the one slot that makes qualified_association reachable -- so once a real need appeared (an end-to-end example with AgenticEntities on Activities), building it here is the same kind of generic completion Association already is, not a boundary violation.
-Can't be done by narrowing HealthDataset.was_generated_by's range directly onto this class from either file: HealthDataset lives in the generated healthdcat_ap_non_public.yaml, which doesn't import this file (this file imports it, not the reverse, so it can't see Association/qualified_association), and this file can't reopen HealthDataset's own already-imported slot_usage either (confirmed elsewhere this session: reopening an imported class throws "Conflicting URIs"). Used directly instead, by constructing real instances of this class in place of plain DataGeneratingActivity ones -- isinstance-compatible since it's a real subclass, so LinkML's own inlined-list construction (_normalize_inlined_as_list) accepts an already-built instance as-is without needing to touch was_generated_by's declared range at all. See tests/test_shacl_validation.py for the real instance.""",
-        "See [DCAT-AP specs:Activity](https://semiceu.github.io/DCAT-AP/releases/3.0.0/#Activity)" ;
-    sh:closed false ;
-    sh:ignoredProperties ( rdf:type ),
-        ( rdf:type ),
-        ( rdf:type ),
-        ( rdf:type prov:atLocation prov:qualifiedAssociation ),
-        ( rdf:type prov:qualifiedAssociation ) ;
-    sh:property [ sh:class prov:Activity ;
-            sh:description "The slot to provide an Activity that is part of the Activity." ;
-            sh:nodeKind sh:IRI ;
-            sh:order 9 ;
-            sh:path dct:hasPart ],
-        [ sh:class prov:Entity ;
-            sh:description "The slot to relate a qualitative attribute to an EvaluatedEntity, EvaluatedActivity or AgenticEntity" ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 13 ;
-            sh:path dct:relation ],
-        [ sh:class prov:Entity ;
-            sh:description "The slot to relate a qualitative attribute to an EvaluatedEntity, EvaluatedActivity or AgenticEntity" ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 13 ;
-            sh:path dct:relation ],
-        [ sh:class prov:Association ;
-            sh:description "The qualified form of carried_out_by/prov:wasAssociatedWith. Ready to use, not yet used by anything in this repo: reference this slot from whichever Activity-side class the specialization repo defines (its own is_a: DataGeneratingActivity class, the way HealthDataset already narrows qualified_attribution to DatasetAttribution here) and its range is already correctly set -- no further schema work needed there just to make the mechanism usable." ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 0 ;
-            sh:path prov:qualifiedAssociation ],
-        [ sh:datatype xsd:string ;
-            sh:description "The slot to provide a description for the Activity." ;
-            sh:nodeKind sh:Literal ;
-            sh:order 7 ;
-            sh:path dct:description ],
-        [ sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:or ( [ sh:class schema1:DefinedTerm ] [ sh:class skos:Concept ] ) ;
-            sh:order 16 ;
-            sh:path dct:type ],
-        [ sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:or ( [ sh:class schema1:DefinedTerm ] [ sh:class skos:Concept ] ) ;
-            sh:order 16 ;
-            sh:path dct:type ],
-        [ sh:class prov:Location ;
-            sh:description "The slot to specify the Surrounding in which an Activity took place." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 4 ;
-            sh:path prov:atLocation ],
-        [ sh:class prov:Entity ;
-            sh:description "A slot to provide the data that was analysed by the DataAnalysis." ;
-            sh:nodeKind sh:IRI ;
-            sh:order 0 ;
-            sh:path prov:used ],
-        [ sh:class prov:Activity ;
-            sh:description "The slot to specify the Activity about which the DataGeneratingActivity produced information." ;
-            sh:nodeKind sh:IRI ;
-            sh:order 2 ;
-            sh:path prov:wasInformedBy ],
-        [ sh:class prov:Location ;
-            sh:description "The slot to specify the Surrounding in which an Activity took place." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 3 ;
-            sh:path prov:atLocation ],
-        [ sh:class prov:Location ;
-            sh:description "The slot to specify the Surrounding in which an Activity took place." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 3 ;
-            sh:path prov:atLocation ],
-        [ sh:class prov:Entity ;
-            sh:description "The slot to relate a qualitative attribute to an EvaluatedEntity, EvaluatedActivity or AgenticEntity" ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 14 ;
-            sh:path dct:relation ],
-        [ sh:class prov:Entity ;
-            sh:description "The slot to specify the Entity about which the DataGeneratingActivity produced information." ;
-            sh:nodeKind sh:IRI ;
-            sh:order 0 ;
-            sh:path prov:used ],
-        [ sh:class prov:Activity ;
-            sh:description "The slot to provide an Activity of which the Activity is a part." ;
-            sh:nodeKind sh:IRI ;
-            sh:order 15 ;
-            sh:path dct:isPartOf ],
-        [ sh:class prov:Activity ;
-            sh:description "The slot to provide an Activity of which the Activity is a part." ;
-            sh:nodeKind sh:IRI ;
-            sh:order 15 ;
-            sh:path dct:isPartOf ],
-        [ sh:datatype xsd:string ;
-            sh:description "The slot to provide a description for the Activity." ;
-            sh:nodeKind sh:Literal ;
-            sh:order 2 ;
-            sh:path dct:description ],
-        [ sh:datatype xsd:string ;
-            sh:description "The slot to provide a description for the Activity." ;
-            sh:nodeKind sh:Literal ;
-            sh:order 2 ;
-            sh:path dct:description ],
-        [ sh:class prov:Activity ;
-            sh:description "The slot to provide an Activity of which the Activity is a part." ;
-            sh:nodeKind sh:IRI ;
-            sh:order 11 ;
-            sh:path dct:isPartOf ],
-        [ sh:class prov:Activity ;
-            sh:description "The slot to provide an Activity of which the Activity is a part." ;
-            sh:nodeKind sh:IRI ;
-            sh:order 11 ;
-            sh:path dct:isPartOf ],
-        [ sh:class prov:Entity ;
-            sh:description "The slot to specify the Entity that was generated as an output of an Activity." ;
-            sh:nodeKind sh:IRI ;
-            sh:order 6 ;
-            sh:path prov:generated ],
-        [ sh:class prov:Entity ;
-            sh:description "The slot to specify the Entity that was generated as an output of an Activity." ;
-            sh:nodeKind sh:IRI ;
-            sh:order 6 ;
-            sh:path prov:generated ],
-        [ sh:class prov:Plan ;
-            sh:description "The slot to specify the Plan (i.e. directive information or procedure) that was realized by an Activity." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 3 ;
-            sh:path prov:used ],
-        [ sh:class prov:Agent ;
-            sh:description "The slot to specify the AgenticEntity that played a certain part in carrying out the Activity, either via having a specific role, function or disposition that was realized in the Activity." ;
-            sh:nodeKind sh:IRI ;
-            sh:order 8 ;
-            sh:path prov:wasAssociatedWith ],
-        [ sh:class prov:Agent ;
-            sh:description "The slot to specify the AgenticEntity that played a certain part in carrying out the Activity, either via having a specific role, function or disposition that was realized in the Activity." ;
-            sh:nodeKind sh:IRI ;
-            sh:order 8 ;
-            sh:path prov:wasAssociatedWith ],
-        [ sh:class prov:Activity ;
-            sh:description "The slot to provide a previous Activity that informed the Activity by being causally via a shared participant." ;
-            sh:nodeKind sh:IRI ;
-            sh:order 12 ;
-            sh:path prov:wasInformedBy ],
-        [ sh:description "A slot to provide an URI for an entity within this schema." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 4 ;
-            sh:path <https://w3id.org/nfdi-de/dcat-ap-plus/id> ],
-        [ sh:description "A slot to provide an URI for an entity within this schema." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 4 ;
-            sh:path <https://w3id.org/nfdi-de/dcat-ap-plus/id> ],
-        [ sh:class prov:Entity ;
-            sh:description "The slot to specify the Entity about which the DataGeneratingActivity produced information." ;
-            sh:nodeKind sh:IRI ;
-            sh:order 1 ;
-            sh:path prov:used ],
-        [ sh:class adms:Identifier ;
-            sh:description "The slot to provide a secondary identifier of the Activity." ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 3 ;
-            sh:path adms:identifier ],
-        [ sh:class prov:Activity ;
-            sh:description "The slot to provide an Activity that is part of the Activity." ;
-            sh:nodeKind sh:IRI ;
-            sh:order 8 ;
-            sh:path dct:hasPart ],
-        [ sh:class prov:Activity ;
-            sh:description "The slot to provide an Activity that is part of the Activity." ;
-            sh:nodeKind sh:IRI ;
-            sh:order 8 ;
-            sh:path dct:hasPart ],
-        [ sh:class prov:Activity ;
-            sh:description "The slot to provide a previous Activity that informed the Activity by being causally via a shared participant." ;
-            sh:nodeKind sh:IRI ;
-            sh:order 11 ;
-            sh:path prov:wasInformedBy ],
-        [ sh:class prov:Activity ;
-            sh:description "The slot to provide a previous Activity that informed the Activity by being causally via a shared participant." ;
-            sh:nodeKind sh:IRI ;
-            sh:order 11 ;
-            sh:path prov:wasInformedBy ],
-        [ sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:or ( [ sh:class schema1:DefinedTerm ] [ sh:class skos:Concept ] ) ;
-            sh:order 12 ;
-            sh:path dct:type ],
-        [ sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:or ( [ sh:class schema1:DefinedTerm ] [ sh:class skos:Concept ] ) ;
-            sh:order 12 ;
-            sh:path dct:type ],
-        [ sh:description "A slot to provide an URI for an entity within this schema." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 5 ;
-            sh:path <https://w3id.org/nfdi-de/dcat-ap-plus/id> ],
-        [ sh:class prov:Plan ;
-            sh:description "The slot to specify the Plan (i.e. directive information or procedure) that was realized by an Activity." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 2 ;
-            sh:path prov:used ],
-        [ sh:class prov:Plan ;
-            sh:description "The slot to specify the Plan (i.e. directive information or procedure) that was realized by an Activity." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 2 ;
-            sh:path prov:used ],
-        [ sh:class prov:Agent ;
-            sh:description "The slot to specify the AgenticEntity that played a certain part in carrying out the Activity, either via having a specific role, function or disposition that was realized in the Activity." ;
-            sh:nodeKind sh:IRI ;
-            sh:order 13 ;
-            sh:path prov:wasAssociatedWith ],
-        [ sh:class prov:Entity ;
-            sh:description "The slot to specify the Entity that was generated as an output of an Activity." ;
-            sh:nodeKind sh:IRI ;
-            sh:order 11 ;
-            sh:path prov:generated ],
-        [ sh:class adms:Identifier ;
-            sh:description "A slot to provide a secondary identifier of the EvaluatedActivity." ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 3 ;
-            sh:path adms:identifier ],
-        [ sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:or ( [ sh:class schema1:DefinedTerm ] [ sh:class skos:Concept ] ) ;
-            sh:order 17 ;
-            sh:path dct:type ],
-        [ sh:class adms:Identifier ;
-            sh:description "The slot to provide a secondary identifier of the Activity." ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 7 ;
-            sh:path adms:identifier ],
-        [ sh:class adms:Identifier ;
-            sh:description "The slot to provide a secondary identifier of the Activity." ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 7 ;
-            sh:path adms:identifier ],
-        [ sh:description "A slot to provide an URI for an entity within this schema." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 0 ;
-            sh:path <https://w3id.org/nfdi-de/dcat-ap-plus/id> ],
-        [ sh:description "A slot to provide an URI for an entity within this schema." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:order 0 ;
-            sh:path <https://w3id.org/nfdi-de/dcat-ap-plus/id> ],
-        [ sh:class <http://qudt.org/schema/qudt/Quantity> ;
-            sh:description "The slot to relate a quantitative attribute to an EvaluatedEntity, EvaluatedActivity or AgenticEntity" ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 10 ;
-            sh:path dct:relation ],
-        [ sh:class <http://qudt.org/schema/qudt/Quantity> ;
-            sh:description "The slot to relate a quantitative attribute to an EvaluatedEntity, EvaluatedActivity or AgenticEntity" ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 10 ;
-            sh:path dct:relation ],
-        [ sh:class prov:Agent ;
-            sh:description "The slot to specify the AgenticEntity that played a certain part in carrying out the Activity, either via having a specific role, function or disposition that was realized in the Activity." ;
-            sh:nodeKind sh:IRI ;
-            sh:order 12 ;
-            sh:path prov:wasAssociatedWith ],
-        [ sh:class prov:Agent ;
-            sh:description "The slot to specify the AgenticEntity that played a certain part in carrying out the Activity, either via having a specific role, function or disposition that was realized in the Activity." ;
-            sh:nodeKind sh:IRI ;
-            sh:order 12 ;
-            sh:path prov:wasAssociatedWith ],
-        [ sh:class prov:Entity ;
-            sh:description "The slot to specify the Entity that was generated as an output of an Activity." ;
-            sh:nodeKind sh:IRI ;
-            sh:order 10 ;
-            sh:path prov:generated ],
-        [ sh:class prov:Entity ;
-            sh:description "The slot to specify the Entity that was generated as an output of an Activity." ;
-            sh:nodeKind sh:IRI ;
-            sh:order 10 ;
-            sh:path prov:generated ],
-        [ sh:datatype xsd:string ;
-            sh:description "The slot to provide a description for the Activity." ;
-            sh:nodeKind sh:Literal ;
-            sh:order 6 ;
-            sh:path dct:description ],
-        [ sh:datatype xsd:string ;
-            sh:description "The slot to provide a description for the Activity." ;
-            sh:nodeKind sh:Literal ;
-            sh:order 6 ;
-            sh:path dct:description ],
-        [ sh:class prov:Activity ;
-            sh:description "The slot to provide an Activity that is part of the Activity." ;
-            sh:nodeKind sh:IRI ;
-            sh:order 4 ;
-            sh:path dct:hasPart ],
-        [ sh:class prov:Activity ;
-            sh:description "The slot to provide an Activity that is part of the Activity." ;
-            sh:nodeKind sh:IRI ;
-            sh:order 4 ;
-            sh:path dct:hasPart ],
-        [ sh:class prov:Activity ;
-            sh:description "The slot to specify the Activity about which the DataGeneratingActivity produced information." ;
-            sh:nodeKind sh:IRI ;
-            sh:order 1 ;
-            sh:path prov:wasInformedBy ],
-        [ sh:class prov:Activity ;
-            sh:description "The slot to specify the Activity about which the DataGeneratingActivity produced information." ;
-            sh:nodeKind sh:IRI ;
-            sh:order 1 ;
-            sh:path prov:wasInformedBy ],
-        [ sh:class prov:Entity ;
-            sh:description "The slot to specify the Entity that was used as an input of an Activity that is to be changed, consumed or transformed." ;
-            sh:nodeKind sh:IRI ;
-            sh:order 9 ;
-            sh:path prov:used ],
-        [ sh:class prov:Entity ;
-            sh:description "The slot to specify the Entity that was used as an input of an Activity that is to be changed, consumed or transformed." ;
-            sh:nodeKind sh:IRI ;
-            sh:order 9 ;
-            sh:path prov:used ],
-        [ sh:class prov:Entity ;
-            sh:description "The slot to specify the Entity that was used as an input of an Activity that is to be changed, consumed or transformed." ;
-            sh:nodeKind sh:IRI ;
-            sh:order 5 ;
-            sh:path prov:used ],
-        [ sh:class prov:Entity ;
-            sh:description "The slot to specify the Entity that was used as an input of an Activity that is to be changed, consumed or transformed." ;
-            sh:nodeKind sh:IRI ;
-            sh:order 5 ;
-            sh:path prov:used ],
-        [ sh:datatype xsd:string ;
-            sh:description "The slot to provide a title for the Activity." ;
-            sh:nodeKind sh:Literal ;
-            sh:order 6 ;
-            sh:path dct:title ],
-        [ sh:class <http://qudt.org/schema/qudt/Quantity> ;
-            sh:description "The slot to relate a quantitative attribute to an EvaluatedEntity, EvaluatedActivity or AgenticEntity" ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 14 ;
-            sh:path dct:relation ],
-        [ sh:class <http://qudt.org/schema/qudt/Quantity> ;
-            sh:description "The slot to relate a quantitative attribute to an EvaluatedEntity, EvaluatedActivity or AgenticEntity" ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 14 ;
-            sh:path dct:relation ],
-        [ sh:class prov:Activity ;
-            sh:description "The slot to provide a previous Activity that informed the Activity by being causally via a shared participant." ;
-            sh:nodeKind sh:IRI ;
-            sh:order 7 ;
-            sh:path prov:wasInformedBy ],
-        [ sh:class prov:Activity ;
-            sh:description "The slot to provide a previous Activity that informed the Activity by being causally via a shared participant." ;
-            sh:nodeKind sh:IRI ;
-            sh:order 7 ;
-            sh:path prov:wasInformedBy ],
-        [ sh:datatype xsd:string ;
-            sh:description "The slot to provide a title for the Activity." ;
-            sh:nodeKind sh:Literal ;
-            sh:order 5 ;
-            sh:path dct:title ],
-        [ sh:datatype xsd:string ;
-            sh:description "The slot to provide a title for the Activity." ;
-            sh:nodeKind sh:Literal ;
-            sh:order 5 ;
-            sh:path dct:title ],
-        [ sh:class <http://qudt.org/schema/qudt/Quantity> ;
-            sh:description "The slot to relate a quantitative attribute to an EvaluatedEntity, EvaluatedActivity or AgenticEntity" ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 15 ;
-            sh:path dct:relation ],
-        [ sh:class prov:Activity ;
-            sh:description "The slot to provide an Activity of which the Activity is a part." ;
-            sh:nodeKind sh:IRI ;
-            sh:order 16 ;
-            sh:path dct:isPartOf ],
-        [ sh:class adms:Identifier ;
-            sh:description "The slot to provide a secondary identifier of the Activity." ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 8 ;
-            sh:path adms:identifier ],
-        [ sh:datatype xsd:string ;
-            sh:description "The slot to provide a title for the Activity." ;
-            sh:nodeKind sh:Literal ;
-            sh:order 1 ;
-            sh:path dct:title ],
-        [ sh:datatype xsd:string ;
-            sh:description "The slot to provide a title for the Activity." ;
-            sh:nodeKind sh:Literal ;
-            sh:order 1 ;
-            sh:path dct:title ],
-        [ sh:class prov:Entity ;
-            sh:description "The slot to relate a qualitative attribute to an EvaluatedEntity, EvaluatedActivity or AgenticEntity" ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 9 ;
-            sh:path dct:relation ],
-        [ sh:class prov:Entity ;
-            sh:description "The slot to relate a qualitative attribute to an EvaluatedEntity, EvaluatedActivity or AgenticEntity" ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 9 ;
-            sh:path dct:relation ],
-        [ sh:class prov:Entity ;
-            sh:description "The slot to specify the Entity that was used as an input of an Activity that is to be changed, consumed or transformed." ;
-            sh:nodeKind sh:IRI ;
-            sh:order 10 ;
-            sh:path prov:used ] ;
-    sh:targetClass prov:Activity .
 
 prov:Entity a sh:NodeShape ;
     rdfs:comment "A physical, digital, conceptual, or other kind of thing with some fixed aspects; entities may be real or imaginary.",
@@ -2900,12 +2464,7 @@ prov:Entity a sh:NodeShape ;
         ( rdf:type ),
         ( rdf:type ),
         ( rdf:type prov:wasGeneratedBy ) ;
-    sh:property [ sh:class prov:Entity ;
-            sh:description "The slot to relate a qualitative attribute to an EvaluatedEntity, EvaluatedActivity or AgenticEntity" ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 4 ;
-            sh:path dct:relation ],
-        [ sh:description "A slot to provide an URI for an entity within this schema." ;
+    sh:property [ sh:description "A slot to provide an URI for an entity within this schema." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:IRI ;
             sh:order 2 ;
@@ -2915,16 +2474,6 @@ prov:Entity a sh:NodeShape ;
             sh:nodeKind sh:IRI ;
             sh:order 0 ;
             sh:path prov:wasGeneratedBy ],
-        [ sh:class <http://qudt.org/schema/qudt/Quantity> ;
-            sh:description "The slot to relate a quantitative attribute to an EvaluatedEntity, EvaluatedActivity or AgenticEntity" ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 6 ;
-            sh:path dct:relation ],
-        [ sh:class <http://qudt.org/schema/qudt/Quantity> ;
-            sh:description "The slot to relate a quantitative attribute to an EvaluatedEntity, EvaluatedActivity or AgenticEntity" ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 6 ;
-            sh:path dct:relation ],
         [ sh:class adms:Identifier ;
             sh:description "A slot to provide a secondary identifier of the Entity." ;
             sh:nodeKind sh:BlankNodeOrIRI ;
@@ -3010,16 +2559,6 @@ prov:Entity a sh:NodeShape ;
             sh:order 1 ;
             sh:path dct:description ],
         [ sh:class prov:Entity ;
-            sh:description "The slot to relate a qualitative attribute to an EvaluatedEntity, EvaluatedActivity or AgenticEntity" ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 5 ;
-            sh:path dct:relation ],
-        [ sh:class prov:Entity ;
-            sh:description "The slot to relate a qualitative attribute to an EvaluatedEntity, EvaluatedActivity or AgenticEntity" ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 5 ;
-            sh:path dct:relation ],
-        [ sh:class prov:Entity ;
             sh:description "The slot to specify an Entity of which the Entity is a part." ;
             sh:nodeKind sh:IRI ;
             sh:order 8 ;
@@ -3047,11 +2586,6 @@ prov:Entity a sh:NodeShape ;
             sh:nodeKind sh:Literal ;
             sh:order 1 ;
             sh:path dct:title ],
-        [ sh:class <http://qudt.org/schema/qudt/Quantity> ;
-            sh:description "The slot to relate a quantitative attribute to an EvaluatedEntity, EvaluatedActivity or AgenticEntity" ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 5 ;
-            sh:path dct:relation ],
         [ sh:class prov:Entity ;
             sh:description "The slot to specify an Entity of which the Entity is a part." ;
             sh:nodeKind sh:IRI ;
@@ -3077,8 +2611,334 @@ prov:Entity a sh:NodeShape ;
             sh:maxCount 1 ;
             sh:nodeKind sh:IRI ;
             sh:order 3 ;
-            sh:path dct:type ] ;
+            sh:path dct:type ],
+        [ sh:description "Several slots share this predicate; a value is valid if it matches one of the options (scripts/gen_merged_shacl.py, merge_conflicting_class_constraints)." ;
+            sh:or ( [ sh:class <http://qudt.org/schema/qudt/Quantity> ;
+                        sh:nodeKind sh:BlankNodeOrIRI ] [ sh:class prov:Entity ;
+                        sh:nodeKind sh:BlankNodeOrIRI ] ) ;
+            sh:path dct:relation ] ;
     sh:targetClass prov:Entity .
+
+prov:Activity a sh:NodeShape ;
+    rdfs:comment "An Activity (process) that has the objective to produce information (in form of a dataset) about another Activity or Entity.",
+        "An Activity that evaluates the data produced by another Activity.",
+        "An activity or process that is being evaluated in a DataGeneratingActivity.",
+        """DataGeneratingActivity, with qualified_association actually wired in -- was_generated_by can then carry PI/sponsor/funder-style agent roles on a real HealthDataset instance, not just document that the slot exists. Originally deferred as "specialization work" (the same line drawn for DatasetAttribution/HealthDataset): the reasoning was never "Activity-side classes belong exclusively downstream," it was "don't invent a class before there's a real need for it." This one is exactly as generic as Association itself -- no health-specific content, just DataGeneratingActivity plus the one slot that makes qualified_association reachable -- so once a real need appeared (an end-to-end example with AgenticEntities on Activities), building it here is the same kind of generic completion Association already is, not a boundary violation.
+Can't be done by narrowing HealthDataset.was_generated_by's range directly onto this class from either file: HealthDataset lives in the generated healthdcat_ap_non_public.yaml, which doesn't import this file (this file imports it, not the reverse, so it can't see Association/qualified_association), and this file can't reopen HealthDataset's own already-imported slot_usage either (confirmed elsewhere this session: reopening an imported class throws "Conflicting URIs"). Used directly instead, by constructing real instances of this class in place of plain DataGeneratingActivity ones -- isinstance-compatible since it's a real subclass, so LinkML's own inlined-list construction (_normalize_inlined_as_list) accepts an already-built instance as-is without needing to touch was_generated_by's declared range at all. See tests/test_shacl_validation.py for the real instance.""",
+        "See [DCAT-AP specs:Activity](https://semiceu.github.io/DCAT-AP/releases/3.0.0/#Activity)" ;
+    sh:closed false ;
+    sh:ignoredProperties ( rdf:type ),
+        ( rdf:type ),
+        ( rdf:type ),
+        ( rdf:type prov:atLocation prov:qualifiedAssociation ),
+        ( rdf:type prov:qualifiedAssociation ) ;
+    sh:property [ sh:class prov:Activity ;
+            sh:description "The slot to provide an Activity that is part of the Activity." ;
+            sh:nodeKind sh:IRI ;
+            sh:order 9 ;
+            sh:path dct:hasPart ],
+        [ sh:class prov:Association ;
+            sh:description "The qualified form of carried_out_by/prov:wasAssociatedWith. Ready to use, not yet used by anything in this repo: reference this slot from whichever Activity-side class the specialization repo defines (its own is_a: DataGeneratingActivity class, the way HealthDataset already narrows qualified_attribution to DatasetAttribution here) and its range is already correctly set -- no further schema work needed there just to make the mechanism usable." ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 0 ;
+            sh:path prov:qualifiedAssociation ],
+        [ sh:datatype xsd:string ;
+            sh:description "The slot to provide a description for the Activity." ;
+            sh:nodeKind sh:Literal ;
+            sh:order 7 ;
+            sh:path dct:description ],
+        [ sh:description "This slot is described in more detail within the class in which it is used." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:or ( [ sh:class schema1:DefinedTerm ] [ sh:class skos:Concept ] ) ;
+            sh:order 16 ;
+            sh:path dct:type ],
+        [ sh:description "This slot is described in more detail within the class in which it is used." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:or ( [ sh:class schema1:DefinedTerm ] [ sh:class skos:Concept ] ) ;
+            sh:order 16 ;
+            sh:path dct:type ],
+        [ sh:path prov:used ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:class prov:Plan ] ],
+        [ sh:class prov:Location ;
+            sh:description "The slot to specify the Surrounding in which an Activity took place." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 4 ;
+            sh:path prov:atLocation ],
+        [ sh:class prov:Activity ;
+            sh:description "The slot to specify the Activity about which the DataGeneratingActivity produced information." ;
+            sh:nodeKind sh:IRI ;
+            sh:order 2 ;
+            sh:path prov:wasInformedBy ],
+        [ sh:class prov:Location ;
+            sh:description "The slot to specify the Surrounding in which an Activity took place." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 3 ;
+            sh:path prov:atLocation ],
+        [ sh:class prov:Location ;
+            sh:description "The slot to specify the Surrounding in which an Activity took place." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 3 ;
+            sh:path prov:atLocation ],
+        [ sh:class prov:Activity ;
+            sh:description "The slot to provide an Activity of which the Activity is a part." ;
+            sh:nodeKind sh:IRI ;
+            sh:order 15 ;
+            sh:path dct:isPartOf ],
+        [ sh:class prov:Activity ;
+            sh:description "The slot to provide an Activity of which the Activity is a part." ;
+            sh:nodeKind sh:IRI ;
+            sh:order 15 ;
+            sh:path dct:isPartOf ],
+        [ sh:datatype xsd:string ;
+            sh:description "The slot to provide a description for the Activity." ;
+            sh:nodeKind sh:Literal ;
+            sh:order 2 ;
+            sh:path dct:description ],
+        [ sh:datatype xsd:string ;
+            sh:description "The slot to provide a description for the Activity." ;
+            sh:nodeKind sh:Literal ;
+            sh:order 2 ;
+            sh:path dct:description ],
+        [ sh:class prov:Activity ;
+            sh:description "The slot to provide an Activity of which the Activity is a part." ;
+            sh:nodeKind sh:IRI ;
+            sh:order 11 ;
+            sh:path dct:isPartOf ],
+        [ sh:class prov:Activity ;
+            sh:description "The slot to provide an Activity of which the Activity is a part." ;
+            sh:nodeKind sh:IRI ;
+            sh:order 11 ;
+            sh:path dct:isPartOf ],
+        [ sh:class prov:Entity ;
+            sh:description "The slot to specify the Entity that was generated as an output of an Activity." ;
+            sh:nodeKind sh:IRI ;
+            sh:order 6 ;
+            sh:path prov:generated ],
+        [ sh:class prov:Entity ;
+            sh:description "The slot to specify the Entity that was generated as an output of an Activity." ;
+            sh:nodeKind sh:IRI ;
+            sh:order 6 ;
+            sh:path prov:generated ],
+        [ sh:class prov:Agent ;
+            sh:description "The slot to specify the AgenticEntity that played a certain part in carrying out the Activity, either via having a specific role, function or disposition that was realized in the Activity." ;
+            sh:nodeKind sh:IRI ;
+            sh:order 8 ;
+            sh:path prov:wasAssociatedWith ],
+        [ sh:class prov:Agent ;
+            sh:description "The slot to specify the AgenticEntity that played a certain part in carrying out the Activity, either via having a specific role, function or disposition that was realized in the Activity." ;
+            sh:nodeKind sh:IRI ;
+            sh:order 8 ;
+            sh:path prov:wasAssociatedWith ],
+        [ sh:class prov:Activity ;
+            sh:description "The slot to provide a previous Activity that informed the Activity by being causally via a shared participant." ;
+            sh:nodeKind sh:IRI ;
+            sh:order 12 ;
+            sh:path prov:wasInformedBy ],
+        [ sh:description "A slot to provide an URI for an entity within this schema." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 4 ;
+            sh:path <https://w3id.org/nfdi-de/dcat-ap-plus/id> ],
+        [ sh:description "A slot to provide an URI for an entity within this schema." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 4 ;
+            sh:path <https://w3id.org/nfdi-de/dcat-ap-plus/id> ],
+        [ sh:class adms:Identifier ;
+            sh:description "The slot to provide a secondary identifier of the Activity." ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 3 ;
+            sh:path adms:identifier ],
+        [ sh:class prov:Activity ;
+            sh:description "The slot to provide an Activity that is part of the Activity." ;
+            sh:nodeKind sh:IRI ;
+            sh:order 8 ;
+            sh:path dct:hasPart ],
+        [ sh:class prov:Activity ;
+            sh:description "The slot to provide an Activity that is part of the Activity." ;
+            sh:nodeKind sh:IRI ;
+            sh:order 8 ;
+            sh:path dct:hasPart ],
+        [ sh:class prov:Activity ;
+            sh:description "The slot to provide a previous Activity that informed the Activity by being causally via a shared participant." ;
+            sh:nodeKind sh:IRI ;
+            sh:order 11 ;
+            sh:path prov:wasInformedBy ],
+        [ sh:class prov:Activity ;
+            sh:description "The slot to provide a previous Activity that informed the Activity by being causally via a shared participant." ;
+            sh:nodeKind sh:IRI ;
+            sh:order 11 ;
+            sh:path prov:wasInformedBy ],
+        [ sh:description "This slot is described in more detail within the class in which it is used." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:or ( [ sh:class schema1:DefinedTerm ] [ sh:class skos:Concept ] ) ;
+            sh:order 12 ;
+            sh:path dct:type ],
+        [ sh:description "This slot is described in more detail within the class in which it is used." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:or ( [ sh:class schema1:DefinedTerm ] [ sh:class skos:Concept ] ) ;
+            sh:order 12 ;
+            sh:path dct:type ],
+        [ sh:description "A slot to provide an URI for an entity within this schema." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 5 ;
+            sh:path <https://w3id.org/nfdi-de/dcat-ap-plus/id> ],
+        [ sh:class prov:Agent ;
+            sh:description "The slot to specify the AgenticEntity that played a certain part in carrying out the Activity, either via having a specific role, function or disposition that was realized in the Activity." ;
+            sh:nodeKind sh:IRI ;
+            sh:order 13 ;
+            sh:path prov:wasAssociatedWith ],
+        [ sh:class prov:Entity ;
+            sh:description "The slot to specify the Entity that was generated as an output of an Activity." ;
+            sh:nodeKind sh:IRI ;
+            sh:order 11 ;
+            sh:path prov:generated ],
+        [ sh:class adms:Identifier ;
+            sh:description "A slot to provide a secondary identifier of the EvaluatedActivity." ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 3 ;
+            sh:path adms:identifier ],
+        [ sh:description "This slot is described in more detail within the class in which it is used." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:or ( [ sh:class schema1:DefinedTerm ] [ sh:class skos:Concept ] ) ;
+            sh:order 17 ;
+            sh:path dct:type ],
+        [ sh:class adms:Identifier ;
+            sh:description "The slot to provide a secondary identifier of the Activity." ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 7 ;
+            sh:path adms:identifier ],
+        [ sh:class adms:Identifier ;
+            sh:description "The slot to provide a secondary identifier of the Activity." ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 7 ;
+            sh:path adms:identifier ],
+        [ sh:description "A slot to provide an URI for an entity within this schema." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 0 ;
+            sh:path <https://w3id.org/nfdi-de/dcat-ap-plus/id> ],
+        [ sh:description "A slot to provide an URI for an entity within this schema." ;
+            sh:maxCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:order 0 ;
+            sh:path <https://w3id.org/nfdi-de/dcat-ap-plus/id> ],
+        [ sh:class prov:Agent ;
+            sh:description "The slot to specify the AgenticEntity that played a certain part in carrying out the Activity, either via having a specific role, function or disposition that was realized in the Activity." ;
+            sh:nodeKind sh:IRI ;
+            sh:order 12 ;
+            sh:path prov:wasAssociatedWith ],
+        [ sh:class prov:Agent ;
+            sh:description "The slot to specify the AgenticEntity that played a certain part in carrying out the Activity, either via having a specific role, function or disposition that was realized in the Activity." ;
+            sh:nodeKind sh:IRI ;
+            sh:order 12 ;
+            sh:path prov:wasAssociatedWith ],
+        [ sh:class prov:Entity ;
+            sh:description "The slot to specify the Entity that was generated as an output of an Activity." ;
+            sh:nodeKind sh:IRI ;
+            sh:order 10 ;
+            sh:path prov:generated ],
+        [ sh:class prov:Entity ;
+            sh:description "The slot to specify the Entity that was generated as an output of an Activity." ;
+            sh:nodeKind sh:IRI ;
+            sh:order 10 ;
+            sh:path prov:generated ],
+        [ sh:datatype xsd:string ;
+            sh:description "The slot to provide a description for the Activity." ;
+            sh:nodeKind sh:Literal ;
+            sh:order 6 ;
+            sh:path dct:description ],
+        [ sh:datatype xsd:string ;
+            sh:description "The slot to provide a description for the Activity." ;
+            sh:nodeKind sh:Literal ;
+            sh:order 6 ;
+            sh:path dct:description ],
+        [ sh:class prov:Activity ;
+            sh:description "The slot to provide an Activity that is part of the Activity." ;
+            sh:nodeKind sh:IRI ;
+            sh:order 4 ;
+            sh:path dct:hasPart ],
+        [ sh:class prov:Activity ;
+            sh:description "The slot to provide an Activity that is part of the Activity." ;
+            sh:nodeKind sh:IRI ;
+            sh:order 4 ;
+            sh:path dct:hasPart ],
+        [ sh:class prov:Activity ;
+            sh:description "The slot to specify the Activity about which the DataGeneratingActivity produced information." ;
+            sh:nodeKind sh:IRI ;
+            sh:order 1 ;
+            sh:path prov:wasInformedBy ],
+        [ sh:class prov:Activity ;
+            sh:description "The slot to specify the Activity about which the DataGeneratingActivity produced information." ;
+            sh:nodeKind sh:IRI ;
+            sh:order 1 ;
+            sh:path prov:wasInformedBy ],
+        [ sh:datatype xsd:string ;
+            sh:description "The slot to provide a title for the Activity." ;
+            sh:nodeKind sh:Literal ;
+            sh:order 6 ;
+            sh:path dct:title ],
+        [ sh:class prov:Activity ;
+            sh:description "The slot to provide a previous Activity that informed the Activity by being causally via a shared participant." ;
+            sh:nodeKind sh:IRI ;
+            sh:order 7 ;
+            sh:path prov:wasInformedBy ],
+        [ sh:class prov:Activity ;
+            sh:description "The slot to provide a previous Activity that informed the Activity by being causally via a shared participant." ;
+            sh:nodeKind sh:IRI ;
+            sh:order 7 ;
+            sh:path prov:wasInformedBy ],
+        [ sh:datatype xsd:string ;
+            sh:description "The slot to provide a title for the Activity." ;
+            sh:nodeKind sh:Literal ;
+            sh:order 5 ;
+            sh:path dct:title ],
+        [ sh:datatype xsd:string ;
+            sh:description "The slot to provide a title for the Activity." ;
+            sh:nodeKind sh:Literal ;
+            sh:order 5 ;
+            sh:path dct:title ],
+        [ sh:class prov:Activity ;
+            sh:description "The slot to provide an Activity of which the Activity is a part." ;
+            sh:nodeKind sh:IRI ;
+            sh:order 16 ;
+            sh:path dct:isPartOf ],
+        [ sh:description "Several slots share this predicate; a value is valid if it matches one of the options (scripts/gen_merged_shacl.py, merge_conflicting_class_constraints)." ;
+            sh:or ( [ sh:class prov:Entity ;
+                        sh:nodeKind sh:IRI ] [ sh:class prov:Plan ;
+                        sh:nodeKind sh:BlankNodeOrIRI ] ) ;
+            sh:path prov:used ],
+        [ sh:class adms:Identifier ;
+            sh:description "The slot to provide a secondary identifier of the Activity." ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 8 ;
+            sh:path adms:identifier ],
+        [ sh:datatype xsd:string ;
+            sh:description "The slot to provide a title for the Activity." ;
+            sh:nodeKind sh:Literal ;
+            sh:order 1 ;
+            sh:path dct:title ],
+        [ sh:datatype xsd:string ;
+            sh:description "The slot to provide a title for the Activity." ;
+            sh:nodeKind sh:Literal ;
+            sh:order 1 ;
+            sh:path dct:title ],
+        [ sh:description "Several slots share this predicate; a value is valid if it matches one of the options (scripts/gen_merged_shacl.py, merge_conflicting_class_constraints)." ;
+            sh:or ( [ sh:class <http://qudt.org/schema/qudt/Quantity> ;
+                        sh:nodeKind sh:BlankNodeOrIRI ] [ sh:class prov:Entity ;
+                        sh:nodeKind sh:BlankNodeOrIRI ] ) ;
+            sh:path dct:relation ] ;
+    sh:targetClass prov:Activity .
 
 [] a sh:NodeShape ;
     sh:message "If healthdcatap:hasStructuredData is true, the dataset must include at least one healthdcatap:hasVariables." ;

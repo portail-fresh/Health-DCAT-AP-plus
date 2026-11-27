@@ -39,6 +39,7 @@ from linkml_merge_toolkit.shacl_merge import targeted_classes
 from linkml_runtime import SchemaView
 from linkml_runtime.dumpers import rdflib_dumper
 from rdflib import FOAF, SKOS, Graph, Literal, Namespace, URIRef
+from rdflib.collection import Collection
 from rdflib.namespace import DCTERMS, RDF
 
 import health_dcat_ap_plus.datamodel.health_dcat_ap_plus as dm
@@ -415,6 +416,138 @@ def test_merged_shapes_are_open():
     """LinkML closes generated shapes by default; a closed shape rejects the
     properties the official example puts on the nodes it constrains."""
     assert (None, Namespace("http://www.w3.org/ns/shacl#").closed, Literal(True)) not in _merged_shapes_graph()
+
+
+# ---------------------------------------------------------------------------
+# One predicate, several slot ranges: merge_conflicting_class_constraints
+# ---------------------------------------------------------------------------
+# dcat-ap-plus reuses dcterms:relation (qualitative and quantitative attributes)
+# and prov:used (entities and the realized plan) for slots with different
+# ranges, LinkML emits one sh:class property shape per slot, and a value has to
+# satisfy all of them: before the workaround no attribute node and no used
+# entity could validate on an Activity (ClassConstraint on `relation` and `used`).
+_SH = Namespace("http://www.w3.org/ns/shacl#")
+_CONFLICT_PREFIXES = "@prefix sh: <http://www.w3.org/ns/shacl#> . @prefix ex: <http://example.org/> .\n"
+
+
+def _conflicting_shapes(extra: str = "") -> Graph:
+    return Graph().parse(
+        data=_CONFLICT_PREFIXES
+        + """
+ex:Shape a sh:NodeShape ; sh:targetClass ex:Thing ;
+  sh:property [ sh:path ex:p ; sh:class ex:A ; sh:nodeKind sh:IRI ; sh:order 1 ; sh:description "slot a" ] ,
+              [ sh:path ex:p ; sh:class ex:B ; sh:nodeKind sh:BlankNodeOrIRI ; sh:maxCount 1 ; sh:order 2 """
+        + extra
+        + """] ,
+              [ sh:path ex:q ; sh:class ex:C ] .
+""",
+        format="turtle",
+    )
+
+
+def _property_shapes_on(shapes: Graph, path: URIRef) -> list:
+    return [ps for ps in shapes.objects(URIRef("http://example.org/Shape"), _SH.property) if (ps, _SH.path, path) in shapes]
+
+
+def test_conflicting_class_constraints_become_an_or_and_a_qualified_count():
+    shapes = _conflicting_shapes()
+    assert gen_merged_shacl.merge_conflicting_class_constraints(shapes) == 1
+    on_p = _property_shapes_on(shapes, URIRef("http://example.org/p"))
+    assert len(on_p) == 2, "one property shape with the sh:or, one with the qualified count"
+    assert not any((ps, _SH["class"], None) in shapes or (ps, _SH.maxCount, None) in shapes for ps in on_p)
+    (merged,) = [ps for ps in on_p if (ps, _SH["or"], None) in shapes]
+    options = {
+        shapes.value(o, _SH["class"]): shapes.value(o, _SH.nodeKind)
+        for o in Collection(shapes, shapes.value(merged, _SH["or"]))
+    }
+    assert options == {
+        URIRef("http://example.org/A"): _SH.IRI,  # each option keeps its own node kind
+        URIRef("http://example.org/B"): _SH.BlankNodeOrIRI,
+    }
+    (counted,) = [ps for ps in on_p if ps != merged]
+    assert shapes.value(counted, _SH.qualifiedMaxCount) == Literal(1)  # "at most one B", no longer "at most one value"
+    assert shapes.value(shapes.value(counted, _SH.qualifiedValueShape), _SH["class"]) == URIRef("http://example.org/B")
+    # a path without a conflict is left alone
+    (q,) = _property_shapes_on(shapes, URIRef("http://example.org/q"))
+    assert shapes.value(q, _SH["class"]) == URIRef("http://example.org/C")
+
+
+def test_merge_of_conflicting_class_constraints_finds_nothing_in_shapes_without_a_conflict():
+    shapes = _conflicting_shapes()
+    gen_merged_shacl.merge_conflicting_class_constraints(shapes)
+    assert gen_merged_shacl.merge_conflicting_class_constraints(shapes) == 0  # idempotent; apply_generator_workarounds raises on 0
+
+
+def test_merge_of_conflicting_class_constraints_refuses_a_constraint_it_cannot_combine():
+    shapes = _conflicting_shapes('; sh:datatype ex:Whatever ')
+    with pytest.raises(RuntimeError, match="cannot merge"):
+        gen_merged_shacl.merge_conflicting_class_constraints(shapes)
+
+
+_PREFIXES = """@prefix dcterms: <http://purl.org/dc/terms/> . @prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix schema: <http://schema.org/> . @prefix xsd: <http://www.w3.org/2001/XMLSchema#> . @prefix s: <https://example.org/probe/> .
+@prefix qudt: <http://qudt.org/schema/qudt/> . @prefix unit: <http://qudt.org/vocab/unit/> . @prefix qk: <http://qudt.org/vocab/quantitykind/> .
+"""
+_QUANTITY_TERMS = 'qk:Mass a schema:DefinedTerm ; schema:name "Mass" .\nunit:KiloGM a schema:DefinedTerm ; schema:name "kilogram" .\n'
+_OR_RELATION = ("Violation", "OrConstraintComponent", "relation")
+_OR_USED = ("Violation", "OrConstraintComponent", "used")
+# {ACT} is the dataset's data generating activity. name -> (turtle, results beyond the fixture's known warnings)
+_ACTIVITY_NODE_CASES = {
+    "qualitative_attribute": (
+        '{ACT} dcterms:relation s:a1 .\ns:a1 a prov:Entity ; dcterms:title "Masking" ; prov:value "DOUBLE" .\n',
+        frozenset(),
+    ),
+    "quantitative_attribute": (
+        '{ACT} dcterms:relation s:q1 .\ns:q1 a qudt:Quantity ; prov:value "120.0"^^xsd:float ; qudt:hasQuantityKind qk:Mass ; '
+        "qudt:unit unit:KiloGM .\n" + _QUANTITY_TERMS,
+        frozenset(),
+    ),
+    "both_kinds_of_attribute_at_once": (
+        '{ACT} dcterms:relation s:a1, s:q1 .\ns:a1 a prov:Entity ; prov:value "x" .\n'
+        's:q1 a qudt:Quantity ; prov:value "1.0"^^xsd:float ; qudt:hasQuantityKind qk:Mass ; qudt:unit unit:KiloGM .\n' + _QUANTITY_TERMS,
+        frozenset(),
+    ),
+    "relation_to_a_node_of_neither_kind": ("{ACT} dcterms:relation s:n1 .\ns:n1 a schema:Thing .\n", frozenset({_OR_RELATION})),
+    "used_two_entities": (
+        '{ACT} prov:used s:e1, s:e2 .\ns:e1 a prov:Entity ; dcterms:title "e1" .\ns:e2 a prov:Entity ; dcterms:title "e2" .\n',
+        frozenset(),
+    ),
+    "used_a_plan_as_a_blank_node": ('{ACT} prov:used [ a prov:Plan ; dcterms:title "Protocol" ] .\n', frozenset()),
+    "used_one_plan_and_two_entities": (
+        '{ACT} prov:used s:e1, s:e2, s:p1 .\ns:e1 a prov:Entity ; dcterms:title "e1" .\ns:e2 a prov:Entity ; dcterms:title "e2" .\n'
+        's:p1 a prov:Plan ; dcterms:title "Protocol" .\n',
+        frozenset(),
+    ),
+    # "at most one plan" is kept, as a qualified count on the plan alone
+    "used_two_plans": (
+        '{ACT} prov:used s:p1, s:p2 .\ns:p1 a prov:Plan ; dcterms:title "P1" .\ns:p2 a prov:Plan ; dcterms:title "P2" .\n',
+        frozenset({("Violation", "QualifiedMaxCountConstraintComponent", "used")}),
+    ),
+    # an entity must still be an IRI: the option for the plan allows a blank node, the one for an entity does not
+    "used_an_entity_as_a_blank_node": ('{ACT} prov:used [ a prov:Entity ; dcterms:title "anon" ] .\n', frozenset({_OR_USED})),
+    "used_a_node_of_neither_kind": ("{ACT} prov:used s:n1 .\ns:n1 a schema:Thing .\n", frozenset({_OR_USED})),
+}
+
+
+@functools.cache
+def _fixture_graph_with_official_environment() -> Graph:
+    return _with_official_environment(_build_test_dataset_graph())
+
+
+@needs_official_clone
+@pytest.mark.parametrize("case", sorted(_ACTIVITY_NODE_CASES))
+def test_attribute_and_used_nodes_on_the_generating_activity(case):
+    """Valid attribute nodes (dcterms:relation) and used entities and plans on the
+    dataset's data generating activity add nothing to the fixture's known warnings
+    in the merged shapes; each way of getting one wrong adds exactly one result."""
+    turtle, expected_new = _ACTIVITY_NODE_CASES[case]
+    data = Graph()
+    data += _fixture_graph_with_official_environment()
+    activity = next(iter(data.objects(None, Namespace("http://www.w3.org/ns/prov#").wasGeneratedBy)))
+    data.parse(data=_PREFIXES + turtle.replace("{ACT}", f"<{activity}>"), format="turtle")
+    signatures = _validate(data, _merged_shapes_graph())
+    assert signatures - KNOWN_FIXTURE_WARNINGS == expected_new
+    assert KNOWN_FIXTURE_WARNINGS <= signatures
 
 
 def test_blank_node_relabelling_is_stable_and_lossless():
