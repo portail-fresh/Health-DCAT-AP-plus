@@ -5,19 +5,19 @@
 #
 # This file combines two things:
 #
-#   1. HealthDCAT-AP's own official upstream SHACL shapes (release 8,
+#   1. HealthDCAT-AP's own official upstream SHACL shapes (release 9,
 #      non-public tier: deprecateduris.ttl, range.ttl,
 #      mdr-vocabularies.shape.ttl, non-public-shapes.ttl,
 #      non-public-shapes_recommended.ttl), Copyright (c) 2025 European
 #      Union, published under CC-BY 4.0
 #      (https://creativecommons.org/licenses/by/4.0/) -- see
 #      https://code.europa.eu/healthdataeu/healthdcat-ap -- together with the
-#      DCAT-AP 3.0.0 SHACL shapes (SEMIC, https://semiceu.github.io/DCAT-AP/;
+#      DCAT-AP 3.0.1 SHACL shapes (SEMIC, https://semiceu.github.io/DCAT-AP/;
 #      shapes.ttl, shapes_recommended.ttl, range.ttl) that those files
 #      owl:import and that HealthDCAT-AP's validator loads from its own copy.
 #      Included with one small upstream bug fix applied (one malformed
 #      sh:property with no sh:path made a node shape of its own) -- see
-#      scripts/gen_merged_shacl.py. Not included: release 8's graph-guard.ttl.
+#      scripts/gen_merged_shacl.py. Not included: the release's graph-guard.ttl.
 #
 #   2. This schema's own generated SHACL (open, not closed) for everything the
 #      shapes above don't cover -- the Activity/Association/Attribution/Entity
@@ -49,7 +49,7 @@
 @prefix eli: <http://data.europa.eu/eli/ontology#> .
 @prefix foaf: <http://xmlns.com/foaf/0.1/> .
 @prefix geodcatap: <http://data.europa.eu/930/> .
-@prefix healthdcatap: <http://healthdataportal.eu/ns/health#> .
+@prefix healthdcatap: <https://data.health.europa.eu/healthdcat-ap/ns/health/> .
 @prefix lcon: <http://www.w3.org/ns/locn#> .
 @prefix odrl: <http://www.w3.org/ns/odrl/2/> .
 @prefix org: <http://www.w3.org/ns/org#> .
@@ -130,7 +130,7 @@ default1:Catalog_ShapeCV a sh:NodeShape ;
             sh:nodeKind sh:IRI ;
             sh:path dct:publisher ;
             sh:severity sh:Warning ],
-        [ sh:message "A non-managed concept is used to indicate a spatial description. Please align with a concept from one of the following sources: https://publications.europa.eu/resource/authority/continent, https://publications.europa.eu/resource/authority/country, https://publications.europa.eu/resource/authority/place, https://sws.geonames.org/. check if a corresponding exists." ;
+        [ sh:message "A non-managed concept is used to indicate a spatial description. Please align with a concept from one of the following sources: http://publications.europa.eu/resource/authority/continent, http://publications.europa.eu/resource/authority/country, http://publications.europa.eu/resource/authority/place, https://sws.geonames.org/. check if a corresponding exists." ;
             sh:node [ a sh:NodeShape ;
                     sh:or ( default1:CountryRestriction default1:PlaceRestriction default1:ContinentRestriction default1:GeoNamesRestriction ) ] ;
             sh:nodeKind sh:IRI ;
@@ -213,16 +213,16 @@ default1:DatasetSeries_Shape a sh:NodeShape ;
 default1:Dataset_Shape a sh:NodeShape ;
     rdfs:label "Dataset"@en ;
     sh:property [ sh:minCount 1 ;
-            sh:path healthdcatap:minTypicalAge ;
-            sh:severity sh:Warning ],
-        [ sh:minCount 1 ;
             sh:path dct:accrualPeriodicity ;
             sh:severity sh:Warning ],
         [ sh:minCount 1 ;
             sh:path geodcatap:custodian ;
             sh:severity sh:Warning ],
         [ sh:minCount 1 ;
-            sh:path healthdcatap:numberOfRecords ;
+            sh:path healthdcatap:hasCodingSystem ;
+            sh:severity sh:Warning ],
+        [ sh:minCount 1 ;
+            sh:path healthdcatap:hasCodeValues ;
             sh:severity sh:Warning ],
         [ sh:minCount 1 ;
             sh:path healthdcatap:healthTheme ;
@@ -237,19 +237,16 @@ default1:Dataset_Shape a sh:NodeShape ;
             sh:path dpv:hasPersonalData ;
             sh:severity sh:Warning ],
         [ sh:minCount 1 ;
-            sh:path healthdcatap:populationCoverage ;
-            sh:severity sh:Warning ],
-        [ sh:minCount 1 ;
             sh:path dcat:landingPage ;
             sh:severity sh:Warning ],
         [ sh:minCount 1 ;
             sh:path dcat:theme ;
             sh:severity sh:Warning ],
         [ sh:minCount 1 ;
-            sh:path healthdcatap:maxTypicalAge ;
+            sh:path dqv:hasQualityAnnotation ;
             sh:severity sh:Warning ],
         [ sh:minCount 1 ;
-            sh:path dqv:hasQualityAnnotation ;
+            sh:path healthdcatap:populationCoverage ;
             sh:severity sh:Warning ],
         [ sh:minCount 1 ;
             sh:path dct:isReferencedBy ;
@@ -258,10 +255,10 @@ default1:Dataset_Shape a sh:NodeShape ;
             sh:path dct:language ;
             sh:severity sh:Warning ],
         [ sh:minCount 1 ;
-            sh:path dct:publisher ;
+            sh:path healthdcatap:minTypicalAge ;
             sh:severity sh:Warning ],
         [ sh:minCount 1 ;
-            sh:path healthdcatap:hasCodeValues ;
+            sh:path dct:publisher ;
             sh:severity sh:Warning ],
         [ sh:minCount 1 ;
             sh:path dct:temporal ;
@@ -276,16 +273,10 @@ default1:Dataset_Shape a sh:NodeShape ;
             sh:path adms:sample ;
             sh:severity sh:Warning ],
         [ sh:minCount 1 ;
-            sh:path healthdcatap:numberOfUniqueIndividuals ;
-            sh:severity sh:Warning ],
-        [ sh:minCount 1 ;
-            sh:path healthdcatap:analytics ;
-            sh:severity sh:Warning ],
-        [ sh:minCount 1 ;
-            sh:path healthdcatap:hasCodingSystem ;
-            sh:severity sh:Warning ],
-        [ sh:minCount 1 ;
             sh:path dpv:hasPurpose ;
+            sh:severity sh:Warning ],
+        [ sh:minCount 1 ;
+            sh:path healthdcatap:numberOfRecords ;
             sh:severity sh:Warning ],
         [ sh:minCount 1 ;
             sh:path foaf:page ;
@@ -294,17 +285,21 @@ default1:Dataset_Shape a sh:NodeShape ;
             sh:path dcat:temporalResolution ;
             sh:severity sh:Warning ],
         [ sh:minCount 1 ;
+            sh:path healthdcatap:numberOfUniqueIndividuals ;
+            sh:severity sh:Warning ],
+        [ sh:minCount 1 ;
+            sh:path healthdcatap:maxTypicalAge ;
+            sh:severity sh:Warning ],
+        [ sh:minCount 1 ;
+            sh:path healthdcatap:analytics ;
+            sh:severity sh:Warning ],
+        [ sh:minCount 1 ;
             sh:path dct:relation ;
             sh:severity sh:Warning ] ;
     sh:targetClass dcat:Dataset .
 
 default1:Dataset_ShapeCV a sh:NodeShape ;
-    sh:property [ sh:message "Multiple types can be used but it is recommended to also provide at least one concept of <http://publications.europa.eu/resource/authority/dataset-type> should be present" ;
-            sh:node default1:DatasetTypeRestriction ;
-            sh:nodeKind sh:IRI ;
-            sh:path dct:type ;
-            sh:severity sh:Warning ],
-        [ sh:message "A non-EU managed concept is used to indicate the language. Please align with a concept from http://publications.europa.eu/resource/authority/language. If no match is found, inform the maintainer of the EU language NAL." ;
+    sh:property [ sh:message "A non-EU managed concept is used to indicate the language. Please align with a concept from http://publications.europa.eu/resource/authority/language. If no match is found, inform the maintainer of the EU language NAL." ;
             sh:node default1:LanguageRestriction ;
             sh:nodeKind sh:IRI ;
             sh:path dct:language ;
@@ -314,15 +309,26 @@ default1:Dataset_ShapeCV a sh:NodeShape ;
             sh:nodeKind sh:IRI ;
             sh:path dcat:theme ;
             sh:severity sh:Violation ],
-        [ sh:message "A non-EU managed concept is used to indicate the coding system. Please align with a concept from https://hdeu-dcat.data.health.europa.eu/resource/authority/coding-system. If no match is found, inform the vocabulary maintainer." ;
-            sh:node default1:HasCodingSystemRestriction ;
-            sh:nodeKind sh:IRI ;
-            sh:path healthdcatap:hasCodingSystem ;
-            sh:severity sh:Violation ],
         [ sh:hasValue <http://publications.europa.eu/resource/authority/data-theme/HEAL> ;
             sh:message "Dataset must include theme http://publications.europa.eu/resource/authority/data-theme/HEAL." ;
             sh:minCount 1 ;
             sh:path dcat:theme ;
+            sh:severity sh:Violation ],
+        [ sh:message "A non-EU managed concept is used to indicate the health theme. Please align with a concept from https://hdeu-dcat.data.health.europa.eu/resource/authority/health-theme. If no match is found, inform the maintainer of the EU health-theme NAL." ;
+            sh:node default1:HealthThemeRestriction ;
+            sh:nodeKind sh:IRI ;
+            sh:path healthdcatap:healthTheme ;
+            sh:severity sh:Violation ],
+        [ sh:description "A health Category According to the Article 51 of EHDS regulation." ;
+            sh:message "A non-EU managed concept is used to indicate the health category. Please align with a concept from https://hdeu-dcat.data.health.europa.eu/resource/authority/healthcategories, based on Article 51 of the EHDS regulation." ;
+            sh:node default1:HealthCategoryRestriction ;
+            sh:nodeKind sh:IRI ;
+            sh:path healthdcatap:healthCategory ;
+            sh:severity sh:Violation ],
+        [ sh:message "A non-EU managed concept is used to indicate the coding system. Please align with a concept from https://hdeu-dcat.data.health.europa.eu/resource/authority/coding-system. If no match is found, inform the vocabulary maintainer." ;
+            sh:node default1:HasCodingSystemRestriction ;
+            sh:nodeKind sh:IRI ;
+            sh:path healthdcatap:hasCodingSystem ;
             sh:severity sh:Violation ],
         [ sh:message "A non-EU managed concept is used to indicate the access right. Please align with a concept from http://publications.europa.eu/resource/authority/access-right. If no match is found, inform the maintainer of the EU access rights NAL." ;
             sh:node default1:AccessRightRestriction ;
@@ -343,33 +349,27 @@ default1:Dataset_ShapeCV a sh:NodeShape ;
             sh:nodeKind sh:IRI ;
             sh:path dct:accrualPeriodicity ;
             sh:severity sh:Violation ],
-        [ sh:message "A non-EU managed concept is used to indicate the health theme. Please align with a concept from https://hdeu-dcat.data.health.europa.eu/resource/authority/health-theme. If no match is found, inform the maintainer of the EU health-theme NAL." ;
-            sh:node default1:HealthThemeRestriction ;
-            sh:nodeKind sh:IRI ;
-            sh:path healthdcatap:healthTheme ;
-            sh:severity sh:Violation ],
         [ sh:message "A non-EU managed concept is used to indicate the standard (dct:conformsTo). Please align with a concept from https://hdeu-dcat.data.health.europa.eu/resource/authority/standard. If no match is found, inform the vocabulary maintainer." ;
             sh:node default1:ConformsToRestriction ;
             sh:nodeKind sh:IRI ;
             sh:path dct:conformsTo ;
             sh:severity sh:Violation ],
-        [ sh:message "A non-EU managed concept is used to indicate the health activity type. Please align with a concept from https://hdeu-dcat.data.health.europa.eu/resource/authority/health-activity. If no match is found, inform the maintainer of the EU health-activity NAL." ;
-            sh:node default1:HealthActivity_ShapeCV ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:path prov:wasGeneratedBy ;
-            sh:severity sh:Violation ],
-        [ sh:message "A non-managed concept is used to indicate a spatial description. Please align with a concept from one of the following sources: https://publications.europa.eu/resource/authority/continent, https://publications.europa.eu/resource/authority/country, https://publications.europa.eu/resource/authority/place, https://sws.geonames.org/. check if a corresponding exists." ;
+        [ sh:message "A non-managed concept is used to indicate a spatial description. Please align with a concept from one of the following sources: http://publications.europa.eu/resource/authority/continent, http://publications.europa.eu/resource/authority/country, http://publications.europa.eu/resource/authority/place, https://sws.geonames.org/. check if a corresponding exists." ;
             sh:node [ a sh:NodeShape ;
                     sh:or ( default1:CountryRestriction default1:PlaceRestriction default1:ContinentRestriction default1:GeoNamesRestriction ) ] ;
             sh:nodeKind sh:IRI ;
             sh:path dct:spatial ;
             sh:severity sh:Warning ],
-        [ sh:description "A health Category According to the Article 51 of EHDS regulation." ;
-            sh:message "A non-EU managed concept is used to indicate the health category. Please align with a concept from https://hdeu-dcat.data.health.europa.eu/resource/authority/healthcategories, based on Article 51 of the EHDS regulation." ;
-            sh:node default1:HealthCategoryRestriction ;
+        [ sh:message "A non-EU managed concept is used to indicate the health activity type. Please align with a concept from https://hdeu-dcat.data.health.europa.eu/resource/authority/health-activity. If no match is found, inform the maintainer of the EU health-activity NAL." ;
+            sh:node default1:HealthActivity_ShapeCV ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:path prov:wasGeneratedBy ;
+            sh:severity sh:Violation ],
+        [ sh:message "Multiple types can be used but it is recommended to also provide at least one concept of <http://publications.europa.eu/resource/authority/dataset-type> should be present" ;
+            sh:node default1:DatasetTypeRestriction ;
             sh:nodeKind sh:IRI ;
-            sh:path healthdcatap:healthCategory ;
-            sh:severity sh:Violation ] ;
+            sh:path dct:type ;
+            sh:severity sh:Warning ] ;
     sh:targetClass dcat:Dataset .
 
 default1:DateOrDateTimeDataType_Shape a sh:NodeShape ;
@@ -548,6 +548,8 @@ dcatap:shacl_shapes cc:attributionURL <http://ec.europa.eu/> ;
 
 <https://healthdcat-ap.github.io/mdr-vocabularies.shape.ttl> dct:description "This file contains the controlled vocabulary constraints used in HealthDCAT-AP. It ensures that property values are taken from approved reference lists and code lists."@en .
 
+<https://semiceu.github.io/DCAT-AP/releases/3.0.0/html/shacl/range.ttl> dct:description "This file contains the class range constraints for all properties in DCAT-AP"@en .
+
 default2:Agent_Shape a sh:NodeShape ;
     rdfs:label "Agent"@en ;
     sh:property [ sh:class skos:Concept ;
@@ -710,11 +712,17 @@ default2:Dataset_Shape a sh:NodeShape ;
         [ sh:class dcat:Dataset ;
             sh:path dct:hasVersion ;
             sh:severity sh:Violation ],
+        [ sh:class dcat:Distribution ;
+            sh:path healthdcatap:analytics ;
+            sh:severity sh:Violation ],
         [ sh:class dct:RightsStatement ;
             sh:path dct:accessRights ;
             sh:severity sh:Violation ],
         [ sh:class vcard:Kind ;
             sh:path dcat:contactPoint ;
+            sh:severity sh:Violation ],
+        [ sh:class csvw:TableGroup ;
+            sh:path healthdcatap:hasVariables ;
             sh:severity sh:Violation ],
         [ sh:class dct:ProvenanceStatement ;
             sh:path dct:provenance ;
@@ -725,9 +733,6 @@ default2:Dataset_Shape a sh:NodeShape ;
         [ sh:class prov:Activity ;
             sh:path prov:wasGeneratedBy ;
             sh:severity sh:Violation ],
-        [ sh:class dcat:Distribution ;
-            sh:path healthdcatap:analytics ;
-            sh:severity sh:Violation ],
         [ sh:class dct:LinguisticSystem ;
             sh:path dct:language ;
             sh:severity sh:Violation ],
@@ -737,13 +742,8 @@ default2:Dataset_Shape a sh:NodeShape ;
         [ sh:class eli:LegalResource ;
             sh:path dcatap:applicableLegislation ;
             sh:severity sh:Violation ],
-        [ sh:path healthdcatap:hasCodeValues ;
-            sh:severity sh:Violation ],
         [ sh:class skos:Concept ;
             sh:path dct:type ;
-            sh:severity sh:Violation ],
-        [ sh:class skos:Concept ;
-            sh:path healthdcatap:healthTheme ;
             sh:severity sh:Violation ],
         [ sh:class dcat:Distribution ;
             sh:path dcat:distribution ;
@@ -760,14 +760,17 @@ default2:Dataset_Shape a sh:NodeShape ;
         [ sh:class foaf:Agent ;
             sh:path geodcatap:custodian ;
             sh:severity sh:Violation ],
+        [ sh:class skos:Concept ;
+            sh:path healthdcatap:healthTheme ;
+            sh:severity sh:Violation ],
         [ sh:class dcat:Relationship ;
             sh:path dcat:qualifiedRelation ;
             sh:severity sh:Violation ],
         [ sh:class prov:Attribution ;
             sh:path prov:qualifiedAttribution ;
             sh:severity sh:Violation ],
-        [ sh:class csvw:TableGroup ;
-            sh:path healthdcatap:hasVariables ;
+        [ sh:class skos:Concept ;
+            sh:path healthdcatap:healthCategory ;
             sh:severity sh:Violation ],
         [ sh:class adms:Identifier ;
             sh:path adms:identifier ;
@@ -778,14 +781,13 @@ default2:Dataset_Shape a sh:NodeShape ;
         [ sh:class dct:PeriodOfTime ;
             sh:path dct:temporal ;
             sh:severity sh:Violation ],
-        [ sh:class dcat:Dataset ;
-            sh:path dct:source ;
+        [ sh:class dct:PeriodOfTime ;
+            sh:path healthdcatap:retentionPeriod ;
+            sh:severity sh:Violation ],
+        [ sh:path healthdcatap:hasCodeValues ;
             sh:severity sh:Violation ],
         [ sh:class dpv:LegalBasis ;
             sh:path dpv:hasLegalBasis ;
-            sh:severity sh:Violation ],
-        [ sh:class skos:Concept ;
-            sh:path healthdcatap:healthCategory ;
             sh:severity sh:Violation ],
         [ sh:class foaf:Document ;
             sh:path foaf:page ;
@@ -793,23 +795,22 @@ default2:Dataset_Shape a sh:NodeShape ;
         [ sh:class dpv:Purpose ;
             sh:path dpv:hasPurpose ;
             sh:severity sh:Violation ],
-        [ sh:class foaf:Agent ;
-            sh:path healthdcatap:hdabCoordinator ;
+        [ sh:class dct:Standard ;
+            sh:path healthdcatap:hasCodingSystem ;
             sh:severity sh:Violation ],
-        [ sh:class dct:PeriodOfTime ;
-            sh:path healthdcatap:retentionPeriod ;
+        [ sh:class foaf:Agent ;
+            sh:path healthdcatap:hdab ;
+            sh:severity sh:Violation ],
+        [ sh:path dct:source ;
             sh:severity sh:Violation ],
         [ sh:class dct:Standard ;
             sh:path dct:conformsTo ;
             sh:severity sh:Violation ],
         [ sh:class foaf:Agent ;
-            sh:path healthdcatap:hdab ;
+            sh:path healthdcatap:hdabCoordinator ;
             sh:severity sh:Violation ],
         [ sh:class dct:Location ;
             sh:path dct:spatial ;
-            sh:severity sh:Violation ],
-        [ sh:class dct:Standard ;
-            sh:path healthdcatap:hasCodingSystem ;
             sh:severity sh:Violation ] ;
     sh:targetClass dcat:Dataset .
 
@@ -888,6 +889,10 @@ default2:Relationship_Shape a sh:NodeShape ;
             sh:path dcat:hadRole ;
             sh:severity sh:Violation ] ;
     sh:targetClass dcat:Relationship .
+
+<https://semiceu.github.io/DCAT-AP/releases/3.0.0/html/shacl/shapes.ttl> dct:conformsTo <https://www.w3.org/TR/shacl> ;
+    dct:description "This files specifies the core constraints on properties and classes expressed by DCAT-AP in SHACL."@en ;
+    dct:format <http://publications.europa.eu/resource/authority/file-type/RDF_TURTLE> .
 
 :CSVWTable_Shape a sh:NodeShape ;
     sh:property [ sh:message "Each csvw:Table must have at least one title (dct:title) as a literal." ;
@@ -1189,8 +1194,11 @@ default2:Relationship_Shape a sh:NodeShape ;
 
 :Dataset_Shape a sh:NodeShape ;
     rdfs:label "Dataset"@en ;
-    sh:property [ sh:nodeKind sh:Literal ;
-            sh:path healthdcatap:hasCodeValues ;
+    sh:property [ sh:maxCount 1 ;
+            sh:message "Each dcat:Dataset must have exactly one healthdcatap:hdab" ;
+            sh:minCount 1 ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:path healthdcatap:hdab ;
             sh:severity sh:Violation ],
         [ sh:nodeKind sh:BlankNodeOrIRI ;
             sh:path foaf:page ;
@@ -1204,27 +1212,13 @@ default2:Relationship_Shape a sh:NodeShape ;
             sh:maxCount 1 ;
             sh:path dcat:spatialResolutionInMeters ;
             sh:severity sh:Violation ],
-        [ sh:datatype xsd:nonNegativeInteger ;
-            sh:maxCount 1 ;
-            sh:message "Each dcat:Dataset must have at most one healthdcatap:minTypicalAge as a xsd:nonNegativeInteger." ;
-            sh:path healthdcatap:minTypicalAge ;
-            sh:severity sh:Violation ],
-        [ sh:node :Distribution_Shape ;
-            sh:path healthdcatap:analytics ;
-            sh:severity sh:Violation ],
         [ sh:minCount 1 ;
             sh:nodeKind sh:Literal ;
             sh:path dct:description ;
             sh:severity sh:Violation ],
-        [ sh:maxCount 1 ;
-            sh:message "Each dcat:Dataset must have at most one healthdcatap:retentionPeriod as a dct:PeriodOfTime." ;
-            sh:node :PeriodOfTime_Shape ;
-            sh:path healthdcatap:retentionPeriod ;
-            sh:severity sh:Violation ],
-        [ sh:datatype xsd:nonNegativeInteger ;
-            sh:maxCount 1 ;
-            sh:message "Each dcat:Dataset must have at most one healthdcatap:numberOfRecords as a xsd:nonNegativeInteger." ;
-            sh:path healthdcatap:numberOfRecords ;
+        [ sh:message "Each healthdcatap:hasVariables value must conform to :CSVWTableGroup_Shape." ;
+            sh:node :CSVWTableGroup_Shape ;
+            sh:path healthdcatap:hasVariables ;
             sh:severity sh:Violation ],
         [ sh:nodeKind sh:BlankNodeOrIRI ;
             sh:path dcat:landingPage ;
@@ -1242,24 +1236,25 @@ default2:Relationship_Shape a sh:NodeShape ;
             sh:nodeKind sh:Literal ;
             sh:path dcat:keyword ;
             sh:severity sh:Violation ],
-        [ sh:message "geodcatap:custodian (Data holder) must conform to the :HealthAgent_Shape, which requires exactly one cv:contactPoint." ;
-            sh:node :HealthAgent_Shape ;
-            sh:path geodcatap:custodian ;
-            sh:severity sh:Violation ],
         [ sh:nodeKind sh:BlankNodeOrIRI ;
             sh:path dct:temporal ;
             sh:severity sh:Violation ],
         [ sh:nodeKind sh:BlankNodeOrIRI ;
             sh:path adms:identifier ;
             sh:severity sh:Violation ],
-        [ sh:maxCount 1 ;
-            sh:message "Each dcat:Dataset may have at most one healthdcatap:hdabCoordinator." ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:path healthdcatap:hdabCoordinator ;
+        [ sh:message "Each dcat:Dataset must have at least one dct:provenance." ;
+            sh:minCount 1 ;
+            sh:path dct:provenance ;
             sh:severity sh:Violation ],
         [ sh:maxCount 1 ;
             sh:nodeKind sh:Literal ;
             sh:path dcat:version ;
+            sh:severity sh:Violation ],
+        [ sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:path healthdcatap:hasCodingSystem ;
+            sh:severity sh:Violation ],
+        [ sh:node :Distribution_Shape ;
+            sh:path healthdcatap:analytics ;
             sh:severity sh:Violation ],
         [ sh:nodeKind sh:IRI ;
             sh:path dcat:theme ;
@@ -1272,11 +1267,13 @@ default2:Relationship_Shape a sh:NodeShape ;
         [ sh:nodeKind sh:BlankNodeOrIRI ;
             sh:path dct:isReferencedBy ;
             sh:severity sh:Violation ],
-        [ sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:path dct:language ;
+        [ sh:datatype xsd:nonNegativeInteger ;
+            sh:maxCount 1 ;
+            sh:message "Each dcat:Dataset must have at most one healthdcatap:numberOfUniqueIndividuals as a xsd:nonNegativeInteger." ;
+            sh:path healthdcatap:numberOfUniqueIndividuals ;
             sh:severity sh:Violation ],
         [ sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:path healthdcatap:hasCodingSystem ;
+            sh:path dct:language ;
             sh:severity sh:Violation ],
         [ sh:nodeKind sh:BlankNodeOrIRI ;
             sh:path dct:hasVersion ;
@@ -1292,8 +1289,15 @@ default2:Relationship_Shape a sh:NodeShape ;
             sh:nodeKind sh:IRI ;
             sh:path dcat:theme ;
             sh:severity sh:Violation ],
+        [ sh:message "geodcatap:custodian (Data holder) must conform to the :HealthCustodianAgent_Shape, which requires exactly one cv:contactPoint and exactly one healthdcatap:trustedHealthDataHolder (xsd:boolean)." ;
+            sh:node :HealthCustodianAgent_Shape ;
+            sh:path geodcatap:custodian ;
+            sh:severity sh:Violation ],
         [ sh:nodeKind sh:BlankNodeOrIRI ;
             sh:path dct:conformsTo ;
+            sh:severity sh:Violation ],
+        [ sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:path healthdcatap:healthTheme ;
             sh:severity sh:Violation ],
         [ sh:nodeKind sh:BlankNodeOrIRI ;
             sh:path dct:spatial ;
@@ -1303,11 +1307,6 @@ default2:Relationship_Shape a sh:NodeShape ;
             sh:severity sh:Violation ],
         [ sh:nodeKind sh:BlankNodeOrIRI ;
             sh:path dct:relation ;
-            sh:severity sh:Violation ],
-        [ sh:datatype xsd:nonNegativeInteger ;
-            sh:maxCount 1 ;
-            sh:message "Each dcat:Dataset must have at most one healthdcatap:numberOfUniqueIndividuals as a xsd:nonNegativeInteger." ;
-            sh:path healthdcatap:numberOfUniqueIndividuals ;
             sh:severity sh:Violation ],
         [ sh:maxCount 1 ;
             sh:nodeKind sh:BlankNodeOrIRI ;
@@ -1319,14 +1318,38 @@ default2:Relationship_Shape a sh:NodeShape ;
             sh:path dcat:contactPoint ;
             sh:severity sh:Violation ],
         [ sh:maxCount 1 ;
+            sh:message "Each dcat:Dataset must have at most one healthdcatap:retentionPeriod as a dct:PeriodOfTime." ;
+            sh:node :PeriodOfTime_Shape ;
+            sh:path healthdcatap:retentionPeriod ;
+            sh:severity sh:Violation ],
+        [ sh:maxCount 1 ;
             sh:message "Each dcat:Dataset may have at most one geodcatap:custodian." ;
             sh:nodeKind sh:BlankNodeOrIRI ;
             sh:path geodcatap:custodian ;
+            sh:severity sh:Violation ],
+        [ sh:message "Each dcat:distribution value must conform to :Distribution_Shape." ;
+            sh:node :Distribution_Shape ;
+            sh:path dcat:distribution ;
+            sh:severity sh:Violation ],
+        [ sh:maxCount 1 ;
+            sh:message "Each dcat:Dataset may have at most one healthdcatap:hdabCoordinator." ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:path healthdcatap:hdabCoordinator ;
+            sh:severity sh:Violation ],
+        [ sh:message "Each dcat:Dataset must have at least one healthdcatap:healthCategory." ;
+            sh:minCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:path healthdcatap:healthCategory ;
             sh:severity sh:Violation ],
         [ sh:message "Each dcat:Dataset must have at least one dct:identifier." ;
             sh:minCount 1 ;
             sh:nodeKind sh:Literal ;
             sh:path dct:identifier ;
+            sh:severity sh:Violation ],
+        [ sh:datatype xsd:nonNegativeInteger ;
+            sh:maxCount 1 ;
+            sh:message "Each dcat:Dataset must have at most one healthdcatap:minTypicalAge as a xsd:nonNegativeInteger." ;
+            sh:path healthdcatap:minTypicalAge ;
             sh:severity sh:Violation ],
         [ sh:nodeKind sh:BlankNodeOrIRI ;
             sh:path dct:type ;
@@ -1344,25 +1367,25 @@ default2:Relationship_Shape a sh:NodeShape ;
             sh:nodeKind sh:BlankNodeOrIRI ;
             sh:path dct:accrualPeriodicity ;
             sh:severity sh:Violation ],
+        [ sh:message "healthdcatap:hdab must conform to the :HealthAgent_Shape, which requires exactly one cv:contactPoint." ;
+            sh:node :HealthAgent_Shape ;
+            sh:path healthdcatap:hdab ;
+            sh:severity sh:Violation ],
         [ sh:nodeKind sh:Literal ;
             sh:path dcat:keyword ;
             sh:severity sh:Violation ],
         [ sh:message "Each dcat:Dataset must have at least one dcat:distribution." ;
             sh:minCount 1 ;
-            sh:node :Distribution_Shape ;
             sh:path dcat:distribution ;
-            sh:severity sh:Violation ],
-        [ sh:message "Each healthdcatap:hasVariables value must conform to :CSVWTableGroup_Shape." ;
-            sh:node :CSVWTableGroup_Shape ;
-            sh:path healthdcatap:hasVariables ;
             sh:severity sh:Violation ],
         [ sh:minCount 1 ;
             sh:nodeKind sh:Literal ;
             sh:path dct:title ;
             sh:severity sh:Violation ],
-        [ sh:message "healthdcatap:hdab must conform to the :HealthAgent_Shape, which requires exactly one cv:contactPoint." ;
-            sh:node :HealthAgent_Shape ;
-            sh:path healthdcatap:hdab ;
+        [ sh:datatype xsd:nonNegativeInteger ;
+            sh:maxCount 1 ;
+            sh:message "Each dcat:Dataset must have at most one healthdcatap:maxTypicalAge as a xsd:nonNegativeInteger." ;
+            sh:path healthdcatap:maxTypicalAge ;
             sh:severity sh:Violation ],
         [ sh:message "dct:publisher must conform to the :HealthPublisherAgent_Shape, which requires exactly one cv:contactPoint, at most one dct:description" ;
             sh:node :HealthPublisherAgent_Shape ;
@@ -1385,30 +1408,14 @@ default2:Relationship_Shape a sh:NodeShape ;
         [ sh:nodeKind sh:Literal ;
             sh:path dct:identifier ;
             sh:severity sh:Violation ],
-        [ sh:message "Each dcat:Dataset must have at least one dct:provenance." ;
-            sh:minCount 1 ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:path dct:provenance ;
-            sh:severity sh:Violation ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "Each dcat:Dataset must have exactly one healthdcatap:hasStructuredData as an xsd:boolean." ;
-            sh:minCount 1 ;
-            sh:path healthdcatap:hasStructuredData ;
-            sh:severity sh:Violation ],
         [ sh:nodeKind sh:BlankNodeOrIRI ;
             sh:path prov:qualifiedAttribution ;
             sh:severity sh:Violation ],
-        [ sh:message "Each dcat:Dataset must have at least one healthdcatap:healthCategory." ;
-            sh:minCount 1 ;
-            sh:nodeKind sh:IRI ;
-            sh:path healthdcatap:healthCategory ;
+        [ sh:nodeKind sh:Literal ;
+            sh:path healthdcatap:hasCodeValues ;
             sh:severity sh:Violation ],
         [ sh:nodeKind sh:BlankNodeOrIRI ;
             sh:path dpv:hasPurpose ;
-            sh:severity sh:Violation ],
-        [ sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:path healthdcatap:healthTheme ;
             sh:severity sh:Violation ],
         [ sh:nodeKind sh:BlankNodeOrIRI ;
             sh:path dcat:distribution ;
@@ -1418,15 +1425,13 @@ default2:Relationship_Shape a sh:NodeShape ;
             sh:nodeKind sh:BlankNodeOrIRI ;
             sh:path dct:type ;
             sh:severity sh:Violation ],
-        [ sh:maxCount 1 ;
-            sh:message "Each dcat:Dataset must have exactly one healthdcatap:hdab" ;
-            sh:minCount 1 ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:path healthdcatap:hdab ;
-            sh:severity sh:Violation ],
         [ sh:datatype xsd:duration ;
             sh:maxCount 1 ;
             sh:path dcat:temporalResolution ;
+            sh:severity sh:Violation ],
+        [ sh:message "healthdcatap:hdabCoordinator must conform to the :HealthAgent_Shape, which requires exactly one cv:contactPoint." ;
+            sh:node :HealthAgent_Shape ;
+            sh:path healthdcatap:hdabCoordinator ;
             sh:severity sh:Violation ],
         [ sh:node :Distribution_Shape ;
             sh:path adms:sample ;
@@ -1437,25 +1442,27 @@ default2:Relationship_Shape a sh:NodeShape ;
         [ sh:nodeKind sh:BlankNodeOrIRI ;
             sh:path dcat:contactPoint ;
             sh:severity sh:Violation ],
+        [ sh:datatype xsd:nonNegativeInteger ;
+            sh:maxCount 1 ;
+            sh:message "Each dcat:Dataset must have at most one healthdcatap:numberOfRecords as a xsd:nonNegativeInteger." ;
+            sh:path healthdcatap:numberOfRecords ;
+            sh:severity sh:Violation ],
         [ sh:nodeKind sh:BlankNodeOrIRI ;
             sh:path dct:source ;
             sh:severity sh:Violation ],
         [ sh:nodeKind sh:BlankNodeOrIRI ;
             sh:path dcat:inSeries ;
             sh:severity sh:Violation ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "Each dcat:Dataset must have exactly one healthdcatap:hasStructuredData as an xsd:boolean." ;
+            sh:minCount 1 ;
+            sh:path healthdcatap:hasStructuredData ;
+            sh:severity sh:Violation ],
         [ sh:maxCount 1 ;
             sh:message "Each dcat:Dataset may have at most one dct:publisher." ;
             sh:nodeKind sh:BlankNodeOrIRI ;
             sh:path dct:publisher ;
-            sh:severity sh:Violation ],
-        [ sh:datatype xsd:nonNegativeInteger ;
-            sh:maxCount 1 ;
-            sh:message "Each dcat:Dataset must have at most one healthdcatap:maxTypicalAge as a xsd:nonNegativeInteger." ;
-            sh:path healthdcatap:maxTypicalAge ;
-            sh:severity sh:Violation ],
-        [ sh:message "healthdcatap:hdabCoordinator must conform to the :HealthAgent_Shape, which requires exactly one cv:contactPoint." ;
-            sh:node :HealthAgent_Shape ;
-            sh:path healthdcatap:hdabCoordinator ;
             sh:severity sh:Violation ],
         [ sh:nodeKind sh:IRI ;
             sh:path dcatap:applicableLegislation ;
@@ -1709,16 +1716,6 @@ rdfs:Resource a sh:NodeShape ;
             sh:path <https://w3id.org/nfdi-de/dcat-ap-plus/id> ] ;
     sh:targetClass rdfs:Resource .
 
-<https://semiceu.github.io/DCAT-AP/releases/3.0.0/html/shacl/range.ttl> a owl:Ontology ;
-    dct:description "This file contains the class range constraints for all properties in DCAT-AP"@en ;
-    owl:imports <https://semiceu.github.io/DCAT-AP/releases/3.0.0/html/shacl/range.ttl> .
-
-<https://semiceu.github.io/DCAT-AP/releases/3.0.0/html/shacl/shapes.ttl> a owl:Ontology ;
-    dct:conformsTo <https://www.w3.org/TR/shacl> ;
-    dct:description "This files specifies the core constraints on properties and classes expressed by DCAT-AP in SHACL."@en ;
-    dct:format <http://publications.europa.eu/resource/authority/file-type/RDF_TURTLE> ;
-    owl:imports <https://semiceu.github.io/DCAT-AP/releases/3.0.0/html/shacl/shapes.ttl> .
-
 :CSVWColumnShape a sh:NodeShape ;
     sh:property [ sh:maxCount 1 ;
             sh:message "Each csvw:Column may have at most one property URL (csvw:propertyUrl), which must be a valid IRI referencing a semantic property." ;
@@ -1764,6 +1761,22 @@ rdfs:Resource a sh:NodeShape ;
     sh:message "The node is either a Catalog, Dataset or a DataService" ;
     sh:or ( [ sh:class dcat:Catalog ] [ sh:class dcat:Dataset ] [ sh:class dcat:DataService ] [ sh:class dcat:DatasetSeries ] ) .
 
+:HealthCustodianAgent_Shape a sh:NodeShape ;
+    rdfs:label "Health Custodian Agent"@en ;
+    sh:extends :Agent_Shape ;
+    sh:property [ sh:class cv:ContactPoint ;
+            sh:maxCount 1 ;
+            sh:message "Each Health Custodian Agent must have exactly one cv:contactPoint." ;
+            sh:minCount 1 ;
+            sh:path cv:contactPoint ;
+            sh:severity sh:Violation ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "Each geodcatap:custodian must have exactly one healthdcatap:trustedHealthDataHolder as an xsd:boolean (true only when formally designated as a trusted health data holder in accordance with Article 72(2) or 72(7) of Regulation (EU) 2025/327)." ;
+            sh:minCount 1 ;
+            sh:path healthdcatap:trustedHealthDataHolder ;
+            sh:severity sh:Violation ] .
+
 :HealthPublisherAgent_Shape a sh:NodeShape ;
     rdfs:label "Health Publisher Agent"@en ;
     sh:extends :Agent_Shape ;
@@ -1797,8 +1810,14 @@ rdfs:Resource a sh:NodeShape ;
             sh:shape :DateOrDateTimeDataType_Shape ] ;
     sh:targetClass dct:PeriodOfTime .
 
-<https://semiceu.github.io/DCAT-AP/releases/3.0.0/html/shacl/shapes_recommended.ttl> a owl:Ontology ;
-    owl:imports <https://semiceu.github.io/DCAT-AP/releases/3.0.0/html/shacl/shapes_recommended.ttl> .
+<https://semiceu.github.io/DCAT-AP/releases/3.0.1/html/shacl/range.ttl> a owl:Ontology ;
+    owl:imports <https://semiceu.github.io/DCAT-AP/releases/3.0.1/html/shacl/range.ttl> .
+
+<https://semiceu.github.io/DCAT-AP/releases/3.0.1/html/shacl/shapes.ttl> a owl:Ontology ;
+    owl:imports <https://semiceu.github.io/DCAT-AP/releases/3.0.1/html/shacl/shapes.ttl> .
+
+<https://semiceu.github.io/DCAT-AP/releases/3.0.1/html/shacl/shapes_recommended.ttl> a owl:Ontology ;
+    owl:imports <https://semiceu.github.io/DCAT-AP/releases/3.0.1/html/shacl/shapes_recommended.ttl> .
 
 <https://w3id.org/linkml/Any> a sh:NodeShape ;
     rdfs:comment "This abstract class is needed to create the union of Dataset, DatasetSeries, Catalogue and DataService for the range of the slot [primary_topic](https://nfdi-de.github.io/chem-dcat-ap/elements/primary_topic/)." ;
@@ -1842,7 +1861,11 @@ rdfs:Resource a sh:NodeShape ;
     rdfs:comment "The supportive entities are supporting the main entities in the Application Profile. They are included in the Application Profile because they form the range of properties." ;
     sh:closed false ;
     sh:ignoredProperties ( dct:type rdf:type skos:notation skos:prefLabel time:hasBeginning time:hasEnd dcat:endDate dcat:hadRole dcat:startDate prov:agent prov:hadRole <https://w3id.org/nfdi-de/dcat-ap-plus/id> ) ;
-    sh:property [ sh:description "This slot is described in more detail within the class in which it is used." ;
+    sh:property [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:description ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
+        [ sh:description "This slot is described in more detail within the class in which it is used." ;
             sh:nodeKind sh:Literal ;
             sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
             sh:order 0 ;
@@ -1856,10 +1879,6 @@ rdfs:Resource a sh:NodeShape ;
             sh:uniqueLang true ],
         [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
             sh:path dct:title ;
-            sh:qualifiedMaxCount 1 ;
-            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
-        [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
-            sh:path dct:description ;
             sh:qualifiedMaxCount 1 ;
             sh:qualifiedValueShape [ sh:datatype xsd:string ] ] ;
     sh:targetClass <https://w3id.org/nfdi-de/dcat-ap-plus/SupportiveEntity> .
@@ -2146,16 +2165,15 @@ default2:DcatResource_Shape a sh:NodeShape ;
     sh:message "The node is either a Catalog, Dataset, DataService or a Dataset Series" ;
     sh:or ( [ sh:class dcat:Catalog ] [ sh:class dcat:Dataset ] [ sh:class dcat:DataService ] [ sh:class dcat:DatasetSeries ] ) .
 
-:Agent_Shape a sh:NodeShape ;
-    rdfs:label "Agent"@en ;
-    sh:property [ sh:maxCount 1 ;
-            sh:path dct:type ;
-            sh:severity sh:Violation ],
-        [ sh:minCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:path foaf:name ;
-            sh:severity sh:Violation ] ;
-    sh:targetClass foaf:Agent .
+:HealthAgent_Shape a sh:NodeShape ;
+    rdfs:label "Health Agent"@en ;
+    sh:extends :Agent_Shape ;
+    sh:property [ sh:class cv:ContactPoint ;
+            sh:maxCount 1 ;
+            sh:message "Each Health Agent must have exactly one cv:contactPoint." ;
+            sh:minCount 1 ;
+            sh:path cv:contactPoint ;
+            sh:severity sh:Violation ] .
 
 default1:IANARestriction a sh:NodeShape ;
     rdfs:label "IANA media-types restriction" ;
@@ -2227,6 +2245,17 @@ prov:Plan a sh:NodeShape ;
             sh:path dct:description ;
             sh:uniqueLang true ] ;
     sh:targetClass prov:Plan .
+
+:Agent_Shape a sh:NodeShape ;
+    rdfs:label "Agent"@en ;
+    sh:property [ sh:maxCount 1 ;
+            sh:path dct:type ;
+            sh:severity sh:Violation ],
+        [ sh:minCount 1 ;
+            sh:nodeKind sh:Literal ;
+            sh:path foaf:name ;
+            sh:severity sh:Violation ] ;
+    sh:targetClass foaf:Agent .
 
 :Distribution_Shape a sh:NodeShape ;
     rdfs:label "Distribution"@en ;
@@ -2324,16 +2353,6 @@ prov:Plan a sh:NodeShape ;
             sh:path dcatap:applicableLegislation ;
             sh:severity sh:Violation ] ;
     sh:targetClass dcat:Distribution .
-
-:HealthAgent_Shape a sh:NodeShape ;
-    rdfs:label "Health Agent"@en ;
-    sh:extends :Agent_Shape ;
-    sh:property [ sh:class cv:ContactPoint ;
-            sh:maxCount 1 ;
-            sh:message "Each Health Agent must have exactly one cv:contactPoint." ;
-            sh:minCount 1 ;
-            sh:path cv:contactPoint ;
-            sh:severity sh:Violation ] .
 
 prov:Location a sh:NodeShape ;
     rdfs:comment "The surrounding in which the dataset creating activity took place (e.g. a lab)." ;

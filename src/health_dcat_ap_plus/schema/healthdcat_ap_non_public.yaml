@@ -2,9 +2,9 @@
 # Ported from HealthDCAT-AP's non-public SHACL shapes by
 # scripts/port_healthdcat_ap_shacl_to_linkml.py -- re-run that script to
 # regenerate after editing it or after HealthDCAT-AP publishes a new release.
-# Source: repos/healthdcat-ap/public/releases/release-8/html/shacl/HealthDCAT-AP_validator/config/rdf-validator/ehds
-# healthdcat-ap commit: cd7841fcb98bedbc567364e27ae0d8740fde84cd
-# Generated: 2026-10-21
+# Source: repos/healthdcat-ap/public/releases/release-9/html/shacl/HealthDCAT-AP_validator/config/rdf-validator/ehds
+# healthdcat-ap commit: 21512e925af7ee60c3eaa5340cb59e170131fb9c
+# Generated: 2026-12-14
 id: https://w3id.org/portail-fresh/Health-DCAT-AP-plus/healthdcat_ap_non_public
 name: healthdcat_ap_non_public
 title: HealthDCAT-AP (non-public tier), ported from SHACL
@@ -16,7 +16,7 @@ prefixes:
   health_dcat_ap_plus: https://w3id.org/portail-fresh/Health-DCAT-AP-plus/
   linkml: https://w3id.org/linkml/
   dcatap_plus: https://w3id.org/nfdi-de/dcat-ap-plus/
-  healthdcatap: http://healthdataportal.eu/ns/health#
+  healthdcatap: https://data.health.europa.eu/healthdcat-ap/ns/health/
   dcterms: http://purl.org/dc/terms/
   dcat: http://www.w3.org/ns/dcat#
   prov: http://www.w3.org/ns/prov#
@@ -239,6 +239,12 @@ classes:
     class_uri: foaf:Agent
     slots:
     - agent_contact_point
+  HealthCustodianAgent:
+    is_a: Agent
+    class_uri: foaf:Agent
+    slots:
+    - agent_contact_point
+    - trusted_health_data_holder
   HealthPublisherAgent:
     is_a: Agent
     class_uri: foaf:Agent
@@ -409,7 +415,7 @@ slots:
     range: HealthAgent
   custodian:
     slot_uri: geodcatap:custodian
-    range: HealthAgent
+    range: HealthCustodianAgent
   health_category:
     slot_uri: healthdcatap:healthCategory
     range: uriorcurie
@@ -474,6 +480,10 @@ slots:
   agent_contact_point:
     slot_uri: cv:contactPoint
     range: ContactPoint
+    required: true
+  trusted_health_data_holder:
+    slot_uri: healthdcatap:trustedHealthDataHolder
+    range: boolean
     required: true
   has_url:
     slot_uri: vcard:hasURL

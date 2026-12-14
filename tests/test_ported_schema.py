@@ -49,6 +49,19 @@ def test_slots_whose_local_name_collides_with_a_dcat_ap_plus_slot_keep_their_own
     assert "frequency" not in ported["classes"]["TemporalEntity"]["slots"]
 
 
+def test_release_9_custodian_is_ported():
+    """Release 9 gives the custodian a shape of its own: one contact point and a
+    mandatory trustedHealthDataHolder boolean, under the new namespace."""
+    ported = _ported()
+    assert ported["prefixes"]["healthdcatap"] == "https://data.health.europa.eu/healthdcat-ap/ns/health/"
+    assert ported["slots"]["custodian"]["range"] == "HealthCustodianAgent"
+    assert ported["slots"]["trusted_health_data_holder"] == {
+        "slot_uri": "healthdcatap:trustedHealthDataHolder",
+        "range": "boolean",
+        "required": True,
+    }
+
+
 def test_release_8_additions_are_ported():
     """What HealthDCAT-AP release 8 added to the non-public tier: a second HDAB,
     a mandatory title on the CSVW table group, and one csvw:name per column."""

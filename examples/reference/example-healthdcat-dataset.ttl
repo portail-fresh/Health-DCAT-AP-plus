@@ -1,4 +1,4 @@
-# HealthDCAT-AP's own official, comprehensive worked example (release 8),
+# HealthDCAT-AP's own official, comprehensive worked example (release 9),
 # vendored here for durable reference -- the sibling repos/healthdcat-ap
 # clone this was copied from is gitignored (fetched fresh per README.md,
 # not committed), so without this copy the example wouldn't survive a
@@ -7,10 +7,10 @@
 # docs/schema/health_dcat_ap_plus.merged-shacl.ttl's own header for the
 # same attribution on the shapes themselves.
 #
-# Source: https://data.health.europa.eu/healthdcat-ap/releases/release-8/html/examples/example-healthdcat-dataset.ttl
-# Retrieved: 2026-10-21, from repos/healthdcat-ap's own release-8 tree
-# (public/releases/release-8/html/examples/example-healthdcat-dataset.ttl),
-# commit cd7841fcb98bedbc567364e27ae0d8740fde84cd. Copied verbatim, not
+# Source: https://data.health.europa.eu/healthdcat-ap/releases/release-9/html/examples/example-healthdcat-dataset.ttl
+# Retrieved: 2026-12-14, from repos/healthdcat-ap's own release-9 tree
+# (public/releases/release-9/html/examples/example-healthdcat-dataset.ttl),
+# commit 21512e925af7ee60c3eaa5340cb59e170131fb9c. Copied verbatim, not
 # hand-edited -- if HealthDCAT-AP publishes a new release, re-copy from
 # there rather than patching this file directly. (The release-7 version of
 # this file, vendored here until 2026-10-21, differed from this one by: the
@@ -49,7 +49,7 @@
 @prefix ex: <https://healthdcat-ap.example.org/release-7/example/> .
 @prefix foaf: <http://xmlns.com/foaf/0.1/> .
 @prefix geodcatap: <http://data.europa.eu/930/> .
-@prefix healthdcatap: <http://healthdataportal.eu/ns/health#> .
+@prefix healthdcatap: <https://data.health.europa.eu/healthdcat-ap/ns/health/> .
 @prefix oa: <http://www.w3.org/ns/oa#> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
@@ -153,6 +153,7 @@ ex:custodian-agent
     a foaf:Agent ;
     foaf:name "National Hospital Data Custodian Service"@en ;
     dct:type <https://hdeu-dcat.data.health.europa.eu/resource/authority/publisher-type/non-gov-org> ;
+    healthdcatap:trustedHealthDataHolder "true"^^xsd:boolean ;
     cv:contactPoint ex:custodian-contact-point .
 
 ex:dataset-contact-point

@@ -81,7 +81,7 @@ EPOS = CurieNamespace('epos', 'https://www.epos-eu.org/epos-dcat-ap#')
 FOAF = CurieNamespace('foaf', 'http://xmlns.com/foaf/0.1/')
 GEODCATAP = CurieNamespace('geodcatap', 'http://data.europa.eu/930/')
 HEALTH_DCAT_AP_PLUS = CurieNamespace('health_dcat_ap_plus', 'https://w3id.org/portail-fresh/Health-DCAT-AP-plus/')
-HEALTHDCATAP = CurieNamespace('healthdcatap', 'http://healthdataportal.eu/ns/health#')
+HEALTHDCATAP = CurieNamespace('healthdcatap', 'https://data.health.europa.eu/healthdcat-ap/ns/health/')
 LINKML = CurieNamespace('linkml', 'https://w3id.org/linkml/')
 LOCN = CurieNamespace('locn', 'http://www.w3.org/ns/locn#')
 ODRL = CurieNamespace('odrl', 'http://www.w3.org/ns/odrl/2/')
@@ -2454,7 +2454,7 @@ class HealthDataset(Dataset):
     provenance: Union[Union[dict, ProvenanceStatement], list[Union[dict, ProvenanceStatement]]] = None
     alternative: Optional[Union[str, list[str]]] = empty_list()
     analytics: Optional[Union[Union[dict, "HealthDistribution"], list[Union[dict, "HealthDistribution"]]]] = empty_list()
-    custodian: Optional[Union[dict, "HealthAgent"]] = None
+    custodian: Optional[Union[dict, "HealthCustodianAgent"]] = None
     has_code_values: Optional[Union[str, list[str]]] = empty_list()
     has_coding_system: Optional[Union[Union[str, URIorCURIE], list[Union[str, URIorCURIE]]]] = empty_list()
     has_legal_basis: Optional[Union[Union[str, LegalBasisId], list[Union[str, LegalBasisId]]]] = empty_list()
@@ -2559,8 +2559,8 @@ class HealthDataset(Dataset):
 
         self._normalize_inlined_as_list(slot_name="analytics", slot_type=HealthDistribution, key_name="applicable_legislation", keyed=False)
 
-        if self.custodian is not None and not isinstance(self.custodian, HealthAgent):
-            self.custodian = HealthAgent(**as_dict(self.custodian))
+        if self.custodian is not None and not isinstance(self.custodian, HealthCustodianAgent):
+            self.custodian = HealthCustodianAgent(**as_dict(self.custodian))
 
         if not isinstance(self.has_code_values, list):
             self.has_code_values = [self.has_code_values] if self.has_code_values is not None else []
@@ -2740,6 +2740,33 @@ class HealthAgent(Agent):
             self.MissingRequiredField("agent_contact_point")
         if not isinstance(self.agent_contact_point, ContactPoint):
             self.agent_contact_point = ContactPoint(**as_dict(self.agent_contact_point))
+
+        super().__post_init__(**kwargs)
+
+
+@dataclass(repr=False)
+class HealthCustodianAgent(Agent):
+    _inherited_slots: ClassVar[list[str]] = []
+
+    class_class_uri: ClassVar[URIRef] = FOAF["Agent"]
+    class_class_curie: ClassVar[str] = "foaf:Agent"
+    class_name: ClassVar[str] = "HealthCustodianAgent"
+    class_model_uri: ClassVar[URIRef] = HEALTH_DCAT_AP_PLUS.HealthCustodianAgent
+
+    name: Union[str, list[str]] = None
+    agent_contact_point: Union[dict, ContactPoint] = None
+    trusted_health_data_holder: Union[bool, Bool] = None
+
+    def __post_init__(self, *_: str, **kwargs: Any):
+        if self._is_empty(self.agent_contact_point):
+            self.MissingRequiredField("agent_contact_point")
+        if not isinstance(self.agent_contact_point, ContactPoint):
+            self.agent_contact_point = ContactPoint(**as_dict(self.agent_contact_point))
+
+        if self._is_empty(self.trusted_health_data_holder):
+            self.MissingRequiredField("trusted_health_data_holder")
+        if not isinstance(self.trusted_health_data_holder, Bool):
+            self.trusted_health_data_holder = Bool(self.trusted_health_data_holder)
 
         super().__post_init__(**kwargs)
 
@@ -3522,7 +3549,7 @@ slots.hdab_coordinator = Slot(uri=HEALTHDCATAP.hdabCoordinator, name="hdab_coord
                    model_uri=HEALTH_DCAT_AP_PLUS.hdab_coordinator, domain=None, range=Optional[Union[dict, HealthAgent]])
 
 slots.custodian = Slot(uri=GEODCATAP.custodian, name="custodian", curie=GEODCATAP.curie('custodian'),
-                   model_uri=HEALTH_DCAT_AP_PLUS.custodian, domain=None, range=Optional[Union[dict, HealthAgent]])
+                   model_uri=HEALTH_DCAT_AP_PLUS.custodian, domain=None, range=Optional[Union[dict, HealthCustodianAgent]])
 
 slots.health_category = Slot(uri=HEALTHDCATAP.healthCategory, name="health_category", curie=HEALTHDCATAP.curie('healthCategory'),
                    model_uri=HEALTH_DCAT_AP_PLUS.health_category, domain=None, range=Union[Union[str, URIorCURIE], list[Union[str, URIorCURIE]]])
@@ -3577,6 +3604,9 @@ slots.retention_period = Slot(uri=HEALTHDCATAP.retentionPeriod, name="retention_
 
 slots.agent_contact_point = Slot(uri=CV.contactPoint, name="agent_contact_point", curie=CV.curie('contactPoint'),
                    model_uri=HEALTH_DCAT_AP_PLUS.agent_contact_point, domain=None, range=Union[dict, ContactPoint])
+
+slots.trusted_health_data_holder = Slot(uri=HEALTHDCATAP.trustedHealthDataHolder, name="trusted_health_data_holder", curie=HEALTHDCATAP.curie('trustedHealthDataHolder'),
+                   model_uri=HEALTH_DCAT_AP_PLUS.trusted_health_data_holder, domain=None, range=Union[bool, Bool])
 
 slots.has_url = Slot(uri=VCARD.hasURL, name="has_url", curie=VCARD.curie('hasURL'),
                    model_uri=HEALTH_DCAT_AP_PLUS.has_url, domain=None, range=Optional[Union[str, URIorCURIE]])

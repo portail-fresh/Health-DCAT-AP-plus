@@ -104,7 +104,7 @@ linkml_meta = LinkMLMeta({'default_prefix': 'health_dcat_ap_plus',
                   'health_dcat_ap_plus': {'prefix_prefix': 'health_dcat_ap_plus',
                                           'prefix_reference': 'https://w3id.org/portail-fresh/Health-DCAT-AP-plus/'},
                   'healthdcatap': {'prefix_prefix': 'healthdcatap',
-                                   'prefix_reference': 'http://healthdataportal.eu/ns/health#'},
+                                   'prefix_reference': 'https://data.health.europa.eu/healthdcat-ap/ns/health/'},
                   'linkml': {'prefix_prefix': 'linkml',
                              'prefix_reference': 'https://w3id.org/linkml/'},
                   'locn': {'prefix_prefix': 'locn',
@@ -6862,7 +6862,7 @@ class HealthDataset(Dataset):
 
     alternative: Optional[list[str]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['HealthDataset'], 'slot_uri': 'dcterms:alternative'} })
     analytics: Optional[list[HealthDistribution]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['HealthDataset'], 'slot_uri': 'healthdcatap:analytics'} })
-    custodian: Optional[HealthAgent] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['HealthDataset'], 'slot_uri': 'geodcatap:custodian'} })
+    custodian: Optional[HealthCustodianAgent] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['HealthDataset'], 'slot_uri': 'geodcatap:custodian'} })
     has_code_values: Optional[list[str]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['HealthDataset'], 'slot_uri': 'healthdcatap:hasCodeValues'} })
     has_coding_system: Optional[list[str]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['HealthDataset'],
          'slot_uri': 'healthdcatap:hasCodingSystem',
@@ -7339,8 +7339,22 @@ class HealthAgent(Agent):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'foaf:Agent',
          'from_schema': 'https://w3id.org/portail-fresh/Health-DCAT-AP-plus/healthdcat_ap_non_public'})
 
-    agent_contact_point: ContactPoint = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['HealthAgent', 'HealthPublisherAgent'],
+    agent_contact_point: ContactPoint = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['HealthAgent', 'HealthCustodianAgent', 'HealthPublisherAgent'],
          'slot_uri': 'cv:contactPoint'} })
+    name: list[str] = Field(default=..., description="""A name of the agent.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Agent'], 'slot_uri': 'foaf:name'} })
+    type: Optional[Concept] = Field(default=None, description="""The nature of the agent.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Agent', 'ClassifierMixin', 'Dataset', 'LicenseDocument'],
+         'recommended': True,
+         'slot_uri': 'dcterms:type'} })
+
+
+class HealthCustodianAgent(Agent):
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'foaf:Agent',
+         'from_schema': 'https://w3id.org/portail-fresh/Health-DCAT-AP-plus/healthdcat_ap_non_public'})
+
+    agent_contact_point: ContactPoint = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['HealthAgent', 'HealthCustodianAgent', 'HealthPublisherAgent'],
+         'slot_uri': 'cv:contactPoint'} })
+    trusted_health_data_holder: bool = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['HealthCustodianAgent'],
+         'slot_uri': 'healthdcatap:trustedHealthDataHolder'} })
     name: list[str] = Field(default=..., description="""A name of the agent.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Agent'], 'slot_uri': 'foaf:name'} })
     type: Optional[Concept] = Field(default=None, description="""The nature of the agent.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Agent', 'ClassifierMixin', 'Dataset', 'LicenseDocument'],
          'recommended': True,
@@ -7351,7 +7365,7 @@ class HealthPublisherAgent(Agent):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'foaf:Agent',
          'from_schema': 'https://w3id.org/portail-fresh/Health-DCAT-AP-plus/healthdcat_ap_non_public'})
 
-    agent_contact_point: ContactPoint = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['HealthAgent', 'HealthPublisherAgent'],
+    agent_contact_point: ContactPoint = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['HealthAgent', 'HealthCustodianAgent', 'HealthPublisherAgent'],
          'slot_uri': 'cv:contactPoint'} })
     description: Optional[str] = Field(default=None, description="""This slot is described in more detail within the class in which it is used.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Activity',
                        'AgenticEntity',
@@ -8305,6 +8319,7 @@ HealthDataset.model_rebuild()
 HealthDatasetSeries.model_rebuild()
 HealthDistribution.model_rebuild()
 HealthAgent.model_rebuild()
+HealthCustodianAgent.model_rebuild()
 HealthPublisherAgent.model_rebuild()
 HealthKind.model_rebuild()
 Table.model_rebuild()

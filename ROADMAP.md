@@ -167,6 +167,15 @@ repeat of that forensic record.
   workflows no longer clone this repo. `tests/test_published_schema.py` here
   and ResHealth-DCAT-AP's `check_schema_resolves.py` keep it that way. Full
   narrative: `docs/architecture-verification.md`, "A twelfth finding".
+- **Moved from HealthDCAT-AP release 8 to release 9** (2026-12-14, commit
+  `21512e9`; the last release 8 state is tagged `healthdcat-ap-release-8`).
+  Breaking for data: the `healthdcatap:` namespace is now
+  `https://data.health.europa.eu/healthdcat-ap/ns/health/`, and a custodian
+  must state `trustedHealthDataHolder` (new class `HealthCustodianAgent`).
+  The DCAT-AP imports are 3.0.1. All five generator workarounds still apply,
+  and so does the loader's repair of the shape without `sh:path`. Our own
+  generated shapes ask every `foaf:Agent` for the boolean (shared
+  `class_uri`, as for `contactPoint`); the merged shapes do not.
 - **Moved from HealthDCAT-AP release 7 to release 8** (2026-10-21; release 7
   is deprecated upstream, release 8 is commit `cd7841f` of 2026-09-18). The
   port now reads release 8's folder layout, the clone is pinned by commit in
@@ -247,17 +256,16 @@ repeat of that forensic record.
   (seventeenth finding): LinkML has no type for language-tagged text, so our
   shapes refused a title or description in French; titles, descriptions and
   keywords may now carry a language tag, one per language.
-- **HealthDCAT-AP itself is still moving** (open upstream issues, read on
-  2026-10-21 at https://code.europa.eu/healthdataeu/healthdcat-ap/-/issues).
-  What each would change here: #43 (the shape without `sh:path`; our loader
-  keeps it as a node shape until it is fixed), #51 (a permanent namespace for
-  `healthdcatap:`, a breaking change for every slot URI of the ported
-  schema), #55 / #56 / #4 / #31 (CSVW: a `csvw:TableSchema` level between table
-  and column, the range of `csvw:url` / `csvw:propertyUrl`, mandatory table
-  name; the ported `Table`/`Column` classes would follow), #37
-  (`trustedDataHolder` may come back), #53 (`dct:type` on `prov:Activity` is
-  used by shapes and example but not documented), #50 (the shapes import
-  DCAT-AP 3.0.0, not 3.0.1). One discrepancy found while moving to release 8
+- **HealthDCAT-AP itself is still moving** (upstream issues read on
+  2026-10-21 at https://code.europa.eu/healthdataeu/healthdcat-ap/-/issues,
+  against release 9's changelog on 2026-12-14). Release 9 lists as resolved
+  #31 (CSVW table name), #37 (the trusted-holder flag, now ported), #43, #50
+  (DCAT-AP 3.0.1), #53 (`dct:type` on `prov:Activity`) and the namespace (#51).
+  #43 is still in the shapes (the property shape without `sh:path`; our loader
+  keeps it as a node shape). Not checked against the tracker since: #55 / #56 /
+  #4 (CSVW: a `csvw:TableSchema` level between table and column, the range of
+  `csvw:url` / `csvw:propertyUrl`; the ported `Table`/`Column` classes would
+  follow). One discrepancy found while moving to release 8
   is not reported yet: its `dpv:hasPersonalData` rule and example use
   `https://w3id.org/dpv/dpv-pd#…`, while DPV 2.3 defines its personal-data
   categories under `https://w3id.org/dpv/pd#…` (see the fixture's comment);

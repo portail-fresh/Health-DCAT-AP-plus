@@ -6,13 +6,13 @@ shapes for everything that validator doesn't cover (the Activity/
 Association/Attribution/Entity side).
 
 What the official validator checks (HealthDCAT-AP's own tier files, read from
-config.properties and the shape files themselves, release 8):
+config.properties and the shape files themselves, release 9):
 
   * the tier's shape files -- shapes/non-public-shapes.ttl, the recommended/,
     ranges/ and controlled-vocabularies/ files and deprecated/deprecateduris.ttl
     (OFFICIAL_SHAPE_FILES). These are a DELTA: they reuse the IRIs of DCAT-AP
-    3.0.0's own shapes (Dataset_Shape, Distribution_Shape, ...) and add to them.
-  * the DCAT-AP 3.0.0 shapes they owl:import (shapes.ttl, shapes_recommended.ttl,
+    3.0.1's own shapes (Dataset_Shape, Distribution_Shape, ...) and add to them.
+  * the DCAT-AP 3.0.1 shapes they owl:import (shapes.ttl, shapes_recommended.ttl,
     range.ttl). The validator resolves each import URL to a copy under its
     catalogue/ folder (owlImportMapping in config.properties) and loads it into
     the shape graph. Without them dct:title and dct:description of a dataset,
@@ -22,7 +22,7 @@ config.properties and the shape files themselves, release 8):
     45 with the base, and the hosted release-8 validator rejects it for the
     missing title. load_official_shapes_graph() follows the imports the same way
     and refuses to continue if one has no mapping.
-  * shapes/graph-guard.ttl (release 8): a SPARQL check that the graph contains
+  * shapes/graph-guard.ttl: a SPARQL check that the graph contains
     a dcat:Dataset. NOT included here: it guards the hosted service against
     non-dataset documents, it is not a constraint on dataset metadata, and a
     shapes graph used on a fragment would fail it for no reason.
@@ -67,10 +67,11 @@ Requires the HealthDCAT-AP clone at the pinned commit (see README.md).
 
 HealthDCAT-AP's own shapes are Copyright (c) 2025 European Union, published
 under CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -- confirmed
-in the release-8 spec's License section and the repository's LICENSE file.
+in the release-9 spec's License section and the repository's LICENSE file.
 This script includes them (with one small, already-documented upstream bug fix
 -- one malformed sh:property with no sh:path turned into a node shape, still open
-upstream as healthdataeu/healthdcat-ap#43) inside the merged output, with that
+in release 9, whose changelog lists
+healthdataeu/healthdcat-ap#43 as resolved) inside the merged output, with that
 attribution in the generated file's header -- see LICENSE_HEADER.
 """
 from __future__ import annotations
@@ -93,11 +94,11 @@ SCHEMA_PATH = REPO_ROOT / "src" / "health_dcat_ap_plus" / "schema" / "health_dca
 # validator's vocabulary catalogue) are read from: tests/ and ResHealth-DCAT-AP
 # take these constants from here rather than spelling the paths out again, so
 # the next release is a change to this block and to the port script's
-# TIER_FILES. Release 8 ships the shape files only inside the official
+# TIER_FILES. Releases 8 and 9 ship the shape files only inside the official
 # validator's config tree (`ehds`), one sub-folder per kind of file; release 7
 # also had flat copies in html/shacl/. The clone is pinned by commit in CI
 # (.github/workflows/main.yaml) and recorded in the generated schema's header.
-HEALTHDCATAP_RELEASE = "release-8"
+HEALTHDCATAP_RELEASE = "release-9"
 HEALTHDCATAP_SHACL_DIR = (
     REPO_ROOT
     / "repos"
@@ -209,7 +210,8 @@ def load_official_shapes_graph() -> Graph:
         g += imported
 
     # Real bug in HealthDCAT-AP's own non-public-shapes.ttl, still there in
-    # release 8 (healthdataeu/healthdcat-ap#43): Dataset_Shape's
+    # release 9, although its changelog lists healthdataeu/healthdcat-ap#43 as
+    # resolved: Dataset_Shape's
     # hasStructuredData/hasVariables sh:or is used directly as an sh:property
     # value, with no sh:path -- not a well-formed SHACL PropertyShape, and
     # strict processors (pyshacl included) reject the whole file because of it.
@@ -523,19 +525,19 @@ LICENSE_HEADER = """\
 #
 # This file combines two things:
 #
-#   1. HealthDCAT-AP's own official upstream SHACL shapes (release 8,
+#   1. HealthDCAT-AP's own official upstream SHACL shapes (release 9,
 #      non-public tier: deprecateduris.ttl, range.ttl,
 #      mdr-vocabularies.shape.ttl, non-public-shapes.ttl,
 #      non-public-shapes_recommended.ttl), Copyright (c) 2025 European
 #      Union, published under CC-BY 4.0
 #      (https://creativecommons.org/licenses/by/4.0/) -- see
 #      https://code.europa.eu/healthdataeu/healthdcat-ap -- together with the
-#      DCAT-AP 3.0.0 SHACL shapes (SEMIC, https://semiceu.github.io/DCAT-AP/;
+#      DCAT-AP 3.0.1 SHACL shapes (SEMIC, https://semiceu.github.io/DCAT-AP/;
 #      shapes.ttl, shapes_recommended.ttl, range.ttl) that those files
 #      owl:import and that HealthDCAT-AP's validator loads from its own copy.
 #      Included with one small upstream bug fix applied (one malformed
 #      sh:property with no sh:path made a node shape of its own) -- see
-#      scripts/gen_merged_shacl.py. Not included: release 8's graph-guard.ttl.
+#      scripts/gen_merged_shacl.py. Not included: the release's graph-guard.ttl.
 #
 #   2. This schema's own generated SHACL (open, not closed) for everything the
 #      shapes above don't cover -- the Activity/Association/Attribution/Entity

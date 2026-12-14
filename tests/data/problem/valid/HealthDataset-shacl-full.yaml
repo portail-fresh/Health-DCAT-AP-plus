@@ -111,6 +111,9 @@ custodian:
   agent_contact_point:
     email:
       - "custodian@example.org"
+  # Release 9: mandatory on a custodian. False = not formally designated as a
+  # trusted health data holder under Art. 72 of Regulation (EU) 2025/327.
+  trusted_health_data_holder: false
 # ONCOLOGY and CANCER (below) were both invented, plausible-sounding codes
 # -- confirmed directly against the real cached vocabulary catalogue
 # Sciensano's own official HealthDCAT-AP validator preloads (repos/

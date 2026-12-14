@@ -41,7 +41,7 @@ HEADER = """\
 # Regenerate with `.venv/Scripts/python scripts/gen_example.py` (see that
 # script's own docstring) after changing the fixture or schema.
 #
-# A self-contained document in HealthDCAT-AP's own style (release 8):
+# A self-contained document in HealthDCAT-AP's own style (release 9):
 #   * the dataset's dct:source is a second dataset described in the same
 #     graph, because DCAT-AP's shape wants a dct:source value to be a
 #     dcat:Dataset (and so to satisfy the dataset shapes itself);

@@ -17,8 +17,9 @@ when building `chem-dcat-ap`. **Do not hand-edit the generated file** —
 re-run the script instead (see its own docstring for the method, known
 limitations, and how classes/slots are named).
 
-The schema is ported from **HealthDCAT-AP release 8** (commit `cd7841f`, the
-upstream `main` of 2026-09-18; release 7 is deprecated upstream). To
+The schema is ported from **HealthDCAT-AP release 9** (commit `21512e9`, the
+upstream `main` of 2026-12-14; the last state built on release 8 is tagged
+`healthdcat-ap-release-8`). To
 regenerate after `repos/healthdcat-ap` or `repos/dcat-ap-plus` are updated
 (shallow clones, gitignored). `repos/healthdcat-ap` is fetched at the pinned
 commit, not `main`, because upstream edits old release folders in place and
@@ -30,13 +31,13 @@ header disagree, or if a local clone is at another commit:
 ```
 git clone --depth 1 --branch v0.1.0rc5 https://github.com/nfdi-de/dcat-ap-plus.git repos/dcat-ap-plus
 git init repos/healthdcat-ap
-git -C repos/healthdcat-ap fetch --depth 1 https://code.europa.eu/healthdataeu/healthdcat-ap.git cd7841fcb98bedbc567364e27ae0d8740fde84cd
+git -C repos/healthdcat-ap fetch --depth 1 https://code.europa.eu/healthdataeu/healthdcat-ap.git 21512e925af7ee60c3eaa5340cb59e170131fb9c
 git -C repos/healthdcat-ap checkout --detach FETCH_HEAD
 ```
 
 ```
 .venv/Scripts/python scripts/port_healthdcat_ap_shacl_to_linkml.py \
-  repos/healthdcat-ap/public/releases/release-8/html/shacl/HealthDCAT-AP_validator/config/rdf-validator/ehds \
+  repos/healthdcat-ap/public/releases/release-9/html/shacl/HealthDCAT-AP_validator/config/rdf-validator/ehds \
   repos/dcat-ap-plus/src/dcat_ap_plus/schema/dcat_ap_plus.yaml \
   src/health_dcat_ap_plus/schema/healthdcat_ap_non_public.yaml \
   --tier non-public \
@@ -44,7 +45,7 @@ git -C repos/healthdcat-ap checkout --detach FETCH_HEAD
 ```
 
 (On Windows, mind the 260-character path limit: the deepest file in the
-release 8 tree is 137 characters below the clone, so with the repository at
+release 9 tree is 137 characters below the clone, so with the repository at
 `…\Documents\python_projects\rdf_processing_home\` the full path is 250. Keep the
 repository close to the drive root, or `git config --global core.longpaths
 true` and enable Windows' long-path support.)
@@ -110,13 +111,13 @@ What the permalink serves (`docs/schema/`, written by
 
 [`docs/schema/health_dcat_ap_plus.merged-shacl.ttl`](docs/schema/health_dcat_ap_plus.merged-shacl.ttl)
 is the one SHACL shapes graph for data in this model: what HealthDCAT-AP's own
-validator checks (its tier files **and** the DCAT-AP 3.0.0 shapes they import)
+validator checks (its tier files **and** the DCAT-AP 3.0.1 shapes they import)
 plus this schema's generated shapes for the rest (the PROV-O side), with the
 overlap resolved. Use it as is with pyshacl; like the official validator, give it
 the vocabulary terms your data refers to as data (the `tests/` do, with
 `scripts/validation_support.py`) and type the terms whose shape checks a class
 (`<term> a dct:Frequency`), as HealthDCAT-AP's own example does. Not in it, on
-purpose: release 8's `graph-guard.ttl` (the graph must contain a dataset), and
+purpose: the release's `graph-guard.ttl` (the graph must contain a dataset), and
 the vocabularies themselves. The rule "if `hasStructuredData` is true,
 `hasVariables` is required" sits in a malformed upstream shape
 (healthdataeu/healthdcat-ap#43) that pyshacl cannot load; it is kept as a node

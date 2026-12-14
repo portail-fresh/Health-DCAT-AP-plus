@@ -9,7 +9,7 @@ with pyshacl, against three shape graphs:
 
   * our own generated SHACL (does the schema's own SHACL hang together?)
   * HealthDCAT-AP's official shapes AS ITS VALIDATOR ASSEMBLES THEM: the
-    non-public tier files plus the DCAT-AP 3.0.0 shapes they owl:import (does
+    non-public tier files plus the DCAT-AP 3.0.1 shapes they owl:import (does
     the dataset portion conform to the spec it was ported from, independent of
     the port script's choices?)
   * the ONE merged shapes graph this repo publishes (official shapes + our own
@@ -59,7 +59,7 @@ HEALTHDCATAP_SHACL_DIR = gen_merged_shacl.HEALTHDCATAP_SHACL_DIR
 # Sciensano's hosted validator (https://healthdcat-validator.sciensano.be) is an
 # ITB instance whose exact config is checked into the official repo, in the same
 # `ehds` folder as the shapes: config.properties lists the shape files (the ones
-# in gen_merged_shacl.OFFICIAL_SHAPE_FILES plus release 8's graph-guard.ttl),
+# in gen_merged_shacl.OFFICIAL_SHAPE_FILES plus the release's graph-guard.ttl),
 # `validator.preloadOwlImports = true`, and an owlImportMapping that maps every
 # owl:import -- the DCAT-AP shapes and the vocabulary catalogue below -- to a
 # local file. Release 8 moved the catalogue's HealthDCAT-AP vocabularies from the
@@ -110,13 +110,11 @@ def _build_test_dataset_graph() -> Graph:
     """The fixture's RDF graph, via the real dataclass -> rdflib_dumper path,
     as a self-contained document in HealthDCAT-AP's own style:
 
-      * the dataset's dct:source is described in the same graph. DCAT-AP's shape
-        requires a dct:source value to be a dcat:Dataset (sh:class), and a
-        dcat:Dataset has to satisfy the dataset shapes, so a bare URI -- what the
-        spec's usage note ("the source Dataset must be fully described") suggests
-        and what this fixture used to carry, when only HealthDCAT-AP's own five
-        files were checked -- is not conformant in a graph on its own. The source
-        dataset is a second HealthDataset built from the same fixture.
+      * the dataset's dct:source is described in the same graph, as the spec's
+        usage note asks ("the source Dataset must be fully described"). Up to
+        release 8 DCAT-AP's shapes also required it (sh:class dcat:Dataset);
+        release 9 dropped that. The source dataset is a second HealthDataset
+        built from the same fixture.
       * external terms are typed inline (vs.OFFICIAL_CONVENTION_TERM_TYPES).
     """
     data = yaml.safe_load(FIXTURE_PATH.read_text(encoding="utf-8"))
@@ -265,6 +263,10 @@ KNOWN_OWN_SHAPES_VIOLATIONS: FrozenSet[Signature] = frozenset(
         # plain Agent of a DatasetAttribution. Merged: not present -- foaf:Agent's
         # shape is DCAT-AP's, HealthAgent's rule the official dataset shape's.
         ("Violation", "MinCountConstraintComponent", "contactPoint"),
+        # The same cause for HealthCustodianAgent's mandatory boolean: our own
+        # shapes ask every foaf:Agent for it. Merged: not present, the official
+        # custodian shape asks only the custodian (test_custodian_must_say_...).
+        ("Violation", "MinCountConstraintComponent", "trustedHealthDataHolder"),
         # Test-data artifact, not a defect: dcat-ap-plus checks a dataset's theme
         # with sh:class skos:Concept, and the dump types no vocabulary term as a
         # skos:Concept (the vocabulary catalogue does, and is not loaded for this
@@ -360,7 +362,7 @@ def test_committed_merged_shacl_is_current():
 # ---------------------------------------------------------------------------
 @needs_official_clone
 def test_official_shapes_include_the_imported_dcat_ap_shapes():
-    """The official files are a delta: Dataset_Shape of DCAT-AP 3.0.0 is
+    """The official files are a delta: Dataset_Shape of DCAT-AP 3.0.1 is
     extended, not redefined. Loaded without the imports, a bare dcat:Dataset
     gets no dct:title requirement at all."""
     shapes = _official_shapes_graph()
@@ -386,13 +388,27 @@ def test_structured_data_without_variables_is_a_violation(shapes):
     which the two once disagreed with us (the example with its variables removed
     got no violation here, one `Or` there)."""
     document = Graph().parse(str(OFFICIAL_EXAMPLE_PATH), format="turtle")
-    health = Namespace("http://healthdataportal.eu/ns/health#")
+    health = Namespace("https://data.health.europa.eu/healthdcat-ap/ns/health/")
     for dataset in list(document.subjects(RDF.type, DCAT.Dataset)):
         document.remove((dataset, health.hasVariables, None))
     shapes_graph = _official_shapes_graph() if shapes == "official" else _merged_shapes_graph()
     results = _validate(_with_official_environment(document), shapes_graph)
     assert ("Violation", "OrConstraintComponent", "(none)") in results
     assert results - {("Violation", "OrConstraintComponent", "(none)")} == KNOWN_OFFICIAL_EXAMPLE_WARNINGS
+
+
+@needs_official_clone
+@pytest.mark.parametrize("shapes", ["official", "merged"])
+def test_custodian_must_say_whether_it_is_a_trusted_holder(shapes):
+    """Release 9: a custodian without healthdcatap:trustedHealthDataHolder is a
+    violation; the other agents are not asked for it."""
+    document = Graph().parse(str(OFFICIAL_EXAMPLE_PATH), format="turtle")
+    predicate = URIRef("https://data.health.europa.eu/healthdcat-ap/ns/health/trustedHealthDataHolder")
+    assert list(document.triples((None, predicate, None))), "the official example no longer states it"
+    document.remove((None, predicate, None))
+    shapes_graph = _official_shapes_graph() if shapes == "official" else _merged_shapes_graph()
+    results = _validate(_with_official_environment(document), shapes_graph)
+    assert any(severity == "Violation" for severity, _, _ in results - KNOWN_OFFICIAL_EXAMPLE_WARNINGS)
 
 
 @needs_official_clone

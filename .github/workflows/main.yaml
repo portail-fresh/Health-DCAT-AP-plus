@@ -43,7 +43,7 @@ jobs:
       # exactly this directory). repos/dcat-ap-plus is deliberately not
       # cloned here too -- only scripts/port_healthdcat_ap_shacl_to_linkml.py
       # needs it, and that script doesn't run as part of `just test`.
-      # Pinned to the commit the schema was ported from (release 8), not
+      # Pinned to the commit the schema was ported from (release 9), not
       # `main`: upstream edits old release folders in place and moves files
       # between releases (release 8 removed the flat copies of the shapes
       # that release 7 had). tests/test_ported_schema.py fails if this SHA and
@@ -51,7 +51,7 @@ jobs:
       - name: Fetch HealthDCAT-AP shapes (pinned)
         run: |
           git init repos/healthdcat-ap
-          git -C repos/healthdcat-ap fetch --depth 1 https://code.europa.eu/healthdataeu/healthdcat-ap.git cd7841fcb98bedbc567364e27ae0d8740fde84cd
+          git -C repos/healthdcat-ap fetch --depth 1 https://code.europa.eu/healthdataeu/healthdcat-ap.git 21512e925af7ee60c3eaa5340cb59e170131fb9c
           git -C repos/healthdcat-ap checkout --detach FETCH_HEAD
 
       # https://github.com/astral-sh/setup-uv

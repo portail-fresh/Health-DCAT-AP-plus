@@ -130,7 +130,7 @@ XSD_TYPE_NAME = {
     XSD.hexBinary: "hexBinary",
 }
 
-# Release 8 keeps the shape files only inside the official validator's config
+# Releases 8 and 9 keep the shape files only inside the official validator's config
 # tree (release 7 also had flat copies in html/shacl/), one sub-folder per
 # kind of file; `shacl_dir` below is that tree's `ehds` folder and every path
 # here is relative to it. Not listed: shapes/graph-guard.ttl (a SPARQL check
@@ -174,7 +174,7 @@ PREFIXES = {
     # dcat-ap-plus renamed its own prefix dcatapplus -> dcatap_plus in
     # v0.1.0rc5 (same namespace IRI); keep in step with the root schema.
     "dcatap_plus": "https://w3id.org/nfdi-de/dcat-ap-plus/",
-    "healthdcatap": "http://healthdataportal.eu/ns/health#",
+    "healthdcatap": "https://data.health.europa.eu/healthdcat-ap/ns/health/",
     "dcterms": "http://purl.org/dc/terms/",
     "dcat": "http://www.w3.org/ns/dcat#",
     "prov": "http://www.w3.org/ns/prov#",

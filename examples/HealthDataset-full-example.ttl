@@ -8,7 +8,7 @@
 # Regenerate with `.venv/Scripts/python scripts/gen_example.py` (see that
 # script's own docstring) after changing the fixture or schema.
 #
-# A self-contained document in HealthDCAT-AP's own style (release 8):
+# A self-contained document in HealthDCAT-AP's own style (release 9):
 #   * the dataset's dct:source is a second dataset described in the same
 #     graph, because DCAT-AP's shape wants a dct:source value to be a
 #     dcat:Dataset (and so to satisfy the dataset shapes itself);
@@ -43,7 +43,7 @@
 @prefix eli: <http://data.europa.eu/eli/ontology#> .
 @prefix foaf: <http://xmlns.com/foaf/0.1/> .
 @prefix geodcatap: <http://data.europa.eu/930/> .
-@prefix healthdcatap: <http://healthdataportal.eu/ns/health#> .
+@prefix healthdcatap: <https://data.health.europa.eu/healthdcat-ap/ns/health/> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix time: <http://www.w3.org/2006/time#> .
@@ -54,53 +54,9 @@
     geodcatap:custodian [ a foaf:Agent ;
             cv:contactPoint [ a cv:ContactPoint ;
                     cv:email "custodian@example.org" ] ;
-            foaf:name "Regional Cancer Registry Authority" ] ;
+            foaf:name "Regional Cancer Registry Authority" ;
+            healthdcatap:trustedHealthDataHolder false ] ;
     dcatap:applicableLegislation <http://data.europa.eu/eli/reg/2025/327/oj> ;
-    healthdcatap:analytics [ a dcat:Distribution ;
-            dcatap:applicableLegislation <http://data.europa.eu/eli/reg/2025/327/oj> ;
-            dcat:accessURL <https://example.org/dataset/cancer-registry-2024/analytics> ] ;
-    healthdcatap:hasCodeValues "ICD-O" ;
-    healthdcatap:hasCodingSystem <https://hdeu-dcat.data.health.europa.eu/resource/authority/coding-system/ICD-O> ;
-    healthdcatap:hasStructuredData true ;
-    healthdcatap:hasVariables [ a csvw:TableGroup ;
-            dct:title "Cancer registry variables dictionary" ;
-            csvw:table [ a csvw:Table ;
-                    dct:title "Variable inventory for the cancer registry" ;
-                    csvw:column [ a csvw:Column ;
-                            dct:description "Pseudonymised identifier of the registered patient." ;
-                            csvw:datatype "string" ;
-                            csvw:name "patientId" ;
-                            csvw:title "Patient identifier" ],
-                        [ a csvw:Column ;
-                            dct:description "Stage of the tumour at diagnosis." ;
-                            csvw:datatype "string" ;
-                            csvw:name "tumourStage" ;
-                            csvw:propertyUrl <https://example.org/vocab/tumourStage> ;
-                            csvw:title "Tumour stage" ] ;
-                    csvw:url <https://example.org/dataset/cancer-registry-2024/variables.csv> ;
-                    dcat:keyword "cancer",
-                        "variables" ] ] ;
-    healthdcatap:hdab [ a foaf:Agent ;
-            cv:contactPoint [ a cv:ContactPoint ;
-                    cv:email "hdab@example.org" ;
-                    cv:openingHours [ a time:TemporalEntity ;
-                            cv:frequency <http://publications.europa.eu/resource/authority/frequency/DAILY> ;
-                            dct:description "Every working day from 09:00 to 17:00 CET." ] ] ;
-            foaf:name "National Health Data Access Body" ] ;
-    healthdcatap:hdabCoordinator [ a foaf:Agent ;
-            cv:contactPoint [ a cv:ContactPoint ;
-                    cv:email "hdab-coordinator@example.org" ] ;
-            foaf:name "National Health Data Access Body Coordinator" ] ;
-    healthdcatap:healthCategory <https://hdeu-dcat.data.health.europa.eu/resource/authority/healthcategories/PHDR> ;
-    healthdcatap:healthTheme <https://hdeu-dcat.data.health.europa.eu/resource/authority/health-theme/CANCER_DISEASE> ;
-    healthdcatap:maxTypicalAge "99"^^xsd:nonNegativeInteger ;
-    healthdcatap:minTypicalAge "0"^^xsd:nonNegativeInteger ;
-    healthdcatap:numberOfRecords "45000"^^xsd:nonNegativeInteger ;
-    healthdcatap:numberOfUniqueIndividuals "42000"^^xsd:nonNegativeInteger ;
-    healthdcatap:populationCoverage "National" ;
-    healthdcatap:retentionPeriod [ a dct:PeriodOfTime ;
-            dcat:endDate "2044-01-01"^^xsd:date ;
-            dcat:startDate "2024-01-01"^^xsd:date ] ;
     dct:accessRights <http://publications.europa.eu/resource/authority/access-right/NON_PUBLIC> ;
     dct:accrualPeriodicity <http://publications.europa.eu/resource/authority/frequency/ANNUAL> ;
     dct:conformsTo <https://hdeu-dcat.data.health.europa.eu/resource/authority/standard/FHIR> ;
@@ -139,16 +95,6 @@
                     foaf:name "National Cancer Registry Data Processor" ] ] ;
     prov:wasGeneratedBy <https://example.org/activity/cancer-registry-collection-2024> ;
     foaf:page <https://example.org/doc/methodology> ;
-    dpv:hasLegalBasis dpv:LegalObligation ;
-    dpv:hasPersonalData <https://w3id.org/dpv/dpv-pd#MedicalHealth> ;
-    dpv:hasPurpose dpv:ScientificResearch .
-
-<https://example.org/dataset/hospital-case-reports-2024> a dcat:Dataset ;
-    geodcatap:custodian [ a foaf:Agent ;
-            cv:contactPoint [ a cv:ContactPoint ;
-                    cv:email "custodian@example.org" ] ;
-            foaf:name "Regional Cancer Registry Authority" ] ;
-    dcatap:applicableLegislation <http://data.europa.eu/eli/reg/2025/327/oj> ;
     healthdcatap:analytics [ a dcat:Distribution ;
             dcatap:applicableLegislation <http://data.europa.eu/eli/reg/2025/327/oj> ;
             dcat:accessURL <https://example.org/dataset/cancer-registry-2024/analytics> ] ;
@@ -194,6 +140,17 @@
     healthdcatap:retentionPeriod [ a dct:PeriodOfTime ;
             dcat:endDate "2044-01-01"^^xsd:date ;
             dcat:startDate "2024-01-01"^^xsd:date ] ;
+    dpv:hasLegalBasis dpv:LegalObligation ;
+    dpv:hasPersonalData <https://w3id.org/dpv/dpv-pd#MedicalHealth> ;
+    dpv:hasPurpose dpv:ScientificResearch .
+
+<https://example.org/dataset/hospital-case-reports-2024> a dcat:Dataset ;
+    geodcatap:custodian [ a foaf:Agent ;
+            cv:contactPoint [ a cv:ContactPoint ;
+                    cv:email "custodian@example.org" ] ;
+            foaf:name "Regional Cancer Registry Authority" ;
+            healthdcatap:trustedHealthDataHolder false ] ;
+    dcatap:applicableLegislation <http://data.europa.eu/eli/reg/2025/327/oj> ;
     dct:accessRights <http://publications.europa.eu/resource/authority/access-right/NON_PUBLIC> ;
     dct:accrualPeriodicity <http://publications.europa.eu/resource/authority/frequency/ANNUAL> ;
     dct:conformsTo <https://hdeu-dcat.data.health.europa.eu/resource/authority/standard/FHIR> ;
@@ -231,6 +188,51 @@
                     foaf:name "National Cancer Registry Data Processor" ] ] ;
     prov:wasGeneratedBy <https://example.org/activity/cancer-registry-collection-2024> ;
     foaf:page <https://example.org/doc/methodology> ;
+    healthdcatap:analytics [ a dcat:Distribution ;
+            dcatap:applicableLegislation <http://data.europa.eu/eli/reg/2025/327/oj> ;
+            dcat:accessURL <https://example.org/dataset/cancer-registry-2024/analytics> ] ;
+    healthdcatap:hasCodeValues "ICD-O" ;
+    healthdcatap:hasCodingSystem <https://hdeu-dcat.data.health.europa.eu/resource/authority/coding-system/ICD-O> ;
+    healthdcatap:hasStructuredData true ;
+    healthdcatap:hasVariables [ a csvw:TableGroup ;
+            dct:title "Cancer registry variables dictionary" ;
+            csvw:table [ a csvw:Table ;
+                    dct:title "Variable inventory for the cancer registry" ;
+                    csvw:column [ a csvw:Column ;
+                            dct:description "Pseudonymised identifier of the registered patient." ;
+                            csvw:datatype "string" ;
+                            csvw:name "patientId" ;
+                            csvw:title "Patient identifier" ],
+                        [ a csvw:Column ;
+                            dct:description "Stage of the tumour at diagnosis." ;
+                            csvw:datatype "string" ;
+                            csvw:name "tumourStage" ;
+                            csvw:propertyUrl <https://example.org/vocab/tumourStage> ;
+                            csvw:title "Tumour stage" ] ;
+                    csvw:url <https://example.org/dataset/cancer-registry-2024/variables.csv> ;
+                    dcat:keyword "cancer",
+                        "variables" ] ] ;
+    healthdcatap:hdab [ a foaf:Agent ;
+            cv:contactPoint [ a cv:ContactPoint ;
+                    cv:email "hdab@example.org" ;
+                    cv:openingHours [ a time:TemporalEntity ;
+                            cv:frequency <http://publications.europa.eu/resource/authority/frequency/DAILY> ;
+                            dct:description "Every working day from 09:00 to 17:00 CET." ] ] ;
+            foaf:name "National Health Data Access Body" ] ;
+    healthdcatap:hdabCoordinator [ a foaf:Agent ;
+            cv:contactPoint [ a cv:ContactPoint ;
+                    cv:email "hdab-coordinator@example.org" ] ;
+            foaf:name "National Health Data Access Body Coordinator" ] ;
+    healthdcatap:healthCategory <https://hdeu-dcat.data.health.europa.eu/resource/authority/healthcategories/PHDR> ;
+    healthdcatap:healthTheme <https://hdeu-dcat.data.health.europa.eu/resource/authority/health-theme/CANCER_DISEASE> ;
+    healthdcatap:maxTypicalAge "99"^^xsd:nonNegativeInteger ;
+    healthdcatap:minTypicalAge "0"^^xsd:nonNegativeInteger ;
+    healthdcatap:numberOfRecords "45000"^^xsd:nonNegativeInteger ;
+    healthdcatap:numberOfUniqueIndividuals "42000"^^xsd:nonNegativeInteger ;
+    healthdcatap:populationCoverage "National" ;
+    healthdcatap:retentionPeriod [ a dct:PeriodOfTime ;
+            dcat:endDate "2044-01-01"^^xsd:date ;
+            dcat:startDate "2024-01-01"^^xsd:date ] ;
     dpv:hasLegalBasis dpv:LegalObligation ;
     dpv:hasPersonalData <https://w3id.org/dpv/dpv-pd#MedicalHealth> ;
     dpv:hasPurpose dpv:ScientificResearch .
