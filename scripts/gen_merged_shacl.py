@@ -122,6 +122,7 @@ PROV = Namespace("http://www.w3.org/ns/prov#")
 DCT = Namespace("http://purl.org/dc/terms/")
 SKOS = Namespace("http://www.w3.org/2004/02/skos/core#")
 SCHEMA_ORG = Namespace("http://schema.org/")
+DCAT = Namespace("http://www.w3.org/ns/dcat#")
 
 # The non-public tier's own shape files, relative to HEALTHDCATAP_SHACL_DIR
 # (the DCAT-AP shapes they import are added by load_official_shapes_graph).
@@ -431,12 +432,67 @@ def merge_conflicting_class_constraints(g: Graph) -> int:
     return n
 
 
+#: Natural-language text, which a catalogue gives in several languages. LinkML
+#: has no type for it: `range: string` becomes `sh:datatype xsd:string`, and a
+#: language-tagged literal is an rdf:langString. dcat:keyword is on none of this
+#: schema's own shapes; schemas built on it can add it (a study's keywords).
+#: prov:value is left alone: it holds a value, not prose.
+TEXT_PREDICATES = (DCT.title, DCT.description, DCAT.keyword)
+
+LANGUAGE_DESCRIPTION = (
+    "Text may carry a language tag: one value per language, and at most one without a tag "
+    "(scripts/gen_merged_shacl.py, accept_language_tagged_text)."
+)
+
+
+def accept_language_tagged_text(g: Graph) -> int:
+    """A title, description or keyword may be a plain string or carry a language
+    tag ("Suivi"@fr). Where a slot is single-valued, "at most one value" becomes
+    "at most one per language" (sh:uniqueLang) plus "at most one without a tag"
+    (a qualified count on xsd:string); with sh:maxCount 1 kept, a text given in
+    two languages would still be refused."""
+    n = 0
+    for shape, ps in _property_shapes(g):
+        path = g.value(ps, SH.path)
+        if path not in TEXT_PREDICATES or (ps, SH.datatype, XSD.string) not in g:
+            continue
+        maxima = [int(v) for v in g.objects(ps, SH.maxCount)]
+        if (ps, SH["or"], None) in g or any(m != 1 for m in maxima):
+            raise RuntimeError(
+                f"cannot accept language tags on {path} of {shape}: it has an sh:or already, or an sh:maxCount "
+                "other than 1 -- extend accept_language_tagged_text"
+            )
+        g.remove((ps, SH.datatype, XSD.string))
+        options = []
+        for datatype in (XSD.string, RDF.langString):
+            option = BNode()
+            g.add((option, SH.datatype, datatype))
+            options.append(option)
+        head = BNode()
+        Collection(g, head, options)
+        g.add((ps, SH["or"], head))
+        if maxima:
+            g.remove((ps, SH.maxCount, None))
+            g.add((ps, SH.uniqueLang, Literal(True)))
+            counted, untagged = BNode(), BNode()
+            g.add((shape, SH.property, counted))
+            g.add((counted, SH.path, path))
+            g.add((counted, SH.qualifiedValueShape, untagged))
+            g.add((untagged, SH.datatype, XSD.string))
+            g.add((counted, SH.qualifiedMaxCount, Literal(1, datatype=XSD.integer)))
+            g.add((counted, SH.description, Literal(LANGUAGE_DESCRIPTION)))
+        n += 1
+    return n
+
+
 GENERATOR_WORKAROUNDS = [
     ("rdf:type property shapes of ClassifierMixin (linkml#3931)", drop_rdf_type_property_shapes),
     ("required prov:value on every prov:Entity (linkml#3932)", relax_required_prov_value),
     ("prov:Activity dct:type accepts skos:Concept (healthdcat-ap#53)", accept_concept_as_activity_type),
     ("one predicate, several slot ranges: sh:class on dct:relation and prov:used become an sh:or",
      merge_conflicting_class_constraints),
+    ("language-tagged titles, descriptions and keywords: a LinkML string is xsd:string only",
+     accept_language_tagged_text),
 ]
 
 
@@ -486,8 +542,9 @@ LICENSE_HEADER = """\
 #      side (DataGeneratingActivity, AgenticEntity, Plan, and their
 #      subclasses) -- with NodeShapes for Dataset/Distribution/Agent/Catalog/
 #      vocabulary-term classes deliberately excluded, since the shapes above
-#      already own those, and four documented workarounds for what LinkML
-#      generates (scripts/gen_merged_shacl.py, GENERATOR_WORKAROUNDS).
+#      already own those, and five documented workarounds for what LinkML
+#      generates (scripts/gen_merged_shacl.py, GENERATOR_WORKAROUNDS): among
+#      them, titles, descriptions and keywords may carry a language tag.
 #
 # The controlled vocabularies the shapes check against (health-theme.rdf, ...)
 # are data that HealthDCAT-AP's validator adds to the graph it validates; they

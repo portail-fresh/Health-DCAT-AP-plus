@@ -24,8 +24,9 @@
 #      side (DataGeneratingActivity, AgenticEntity, Plan, and their
 #      subclasses) -- with NodeShapes for Dataset/Distribution/Agent/Catalog/
 #      vocabulary-term classes deliberately excluded, since the shapes above
-#      already own those, and four documented workarounds for what LinkML
-#      generates (scripts/gen_merged_shacl.py, GENERATOR_WORKAROUNDS).
+#      already own those, and five documented workarounds for what LinkML
+#      generates (scripts/gen_merged_shacl.py, GENERATOR_WORKAROUNDS): among
+#      them, titles, descriptions and keywords may carry a language tag.
 #
 # The controlled vocabularies the shapes check against (health-theme.rdf, ...)
 # are data that HealthDCAT-AP's validator adds to the graph it validates; they
@@ -298,29 +299,7 @@ default1:Dataset_Shape a sh:NodeShape ;
     sh:targetClass dcat:Dataset .
 
 default1:Dataset_ShapeCV a sh:NodeShape ;
-    sh:property [ sh:message "A non-EU managed concept is used to indicate the standard (dct:conformsTo). Please align with a concept from https://hdeu-dcat.data.health.europa.eu/resource/authority/standard. If no match is found, inform the vocabulary maintainer." ;
-            sh:node default1:ConformsToRestriction ;
-            sh:nodeKind sh:IRI ;
-            sh:path dct:conformsTo ;
-            sh:severity sh:Violation ],
-        [ sh:message "A non-EU managed concept is used to indicate the health activity type. Please align with a concept from https://hdeu-dcat.data.health.europa.eu/resource/authority/health-activity. If no match is found, inform the maintainer of the EU health-activity NAL." ;
-            sh:node default1:HealthActivity_ShapeCV ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:path prov:wasGeneratedBy ;
-            sh:severity sh:Violation ],
-        [ sh:message "A non-managed concept is used to indicate a spatial description. Please align with a concept from one of the following sources: https://publications.europa.eu/resource/authority/continent, https://publications.europa.eu/resource/authority/country, https://publications.europa.eu/resource/authority/place, https://sws.geonames.org/. check if a corresponding exists." ;
-            sh:node [ a sh:NodeShape ;
-                    sh:or ( default1:CountryRestriction default1:PlaceRestriction default1:ContinentRestriction default1:GeoNamesRestriction ) ] ;
-            sh:nodeKind sh:IRI ;
-            sh:path dct:spatial ;
-            sh:severity sh:Warning ],
-        [ sh:description "A health Category According to the Article 51 of EHDS regulation." ;
-            sh:message "A non-EU managed concept is used to indicate the health category. Please align with a concept from https://hdeu-dcat.data.health.europa.eu/resource/authority/healthcategories, based on Article 51 of the EHDS regulation." ;
-            sh:node default1:HealthCategoryRestriction ;
-            sh:nodeKind sh:IRI ;
-            sh:path healthdcatap:healthCategory ;
-            sh:severity sh:Violation ],
-        [ sh:message "Multiple types can be used but it is recommended to also provide at least one concept of <http://publications.europa.eu/resource/authority/dataset-type> should be present" ;
+    sh:property [ sh:message "Multiple types can be used but it is recommended to also provide at least one concept of <http://publications.europa.eu/resource/authority/dataset-type> should be present" ;
             sh:node default1:DatasetTypeRestriction ;
             sh:nodeKind sh:IRI ;
             sh:path dct:type ;
@@ -368,6 +347,28 @@ default1:Dataset_ShapeCV a sh:NodeShape ;
             sh:node default1:HealthThemeRestriction ;
             sh:nodeKind sh:IRI ;
             sh:path healthdcatap:healthTheme ;
+            sh:severity sh:Violation ],
+        [ sh:message "A non-EU managed concept is used to indicate the standard (dct:conformsTo). Please align with a concept from https://hdeu-dcat.data.health.europa.eu/resource/authority/standard. If no match is found, inform the vocabulary maintainer." ;
+            sh:node default1:ConformsToRestriction ;
+            sh:nodeKind sh:IRI ;
+            sh:path dct:conformsTo ;
+            sh:severity sh:Violation ],
+        [ sh:message "A non-EU managed concept is used to indicate the health activity type. Please align with a concept from https://hdeu-dcat.data.health.europa.eu/resource/authority/health-activity. If no match is found, inform the maintainer of the EU health-activity NAL." ;
+            sh:node default1:HealthActivity_ShapeCV ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:path prov:wasGeneratedBy ;
+            sh:severity sh:Violation ],
+        [ sh:message "A non-managed concept is used to indicate a spatial description. Please align with a concept from one of the following sources: https://publications.europa.eu/resource/authority/continent, https://publications.europa.eu/resource/authority/country, https://publications.europa.eu/resource/authority/place, https://sws.geonames.org/. check if a corresponding exists." ;
+            sh:node [ a sh:NodeShape ;
+                    sh:or ( default1:CountryRestriction default1:PlaceRestriction default1:ContinentRestriction default1:GeoNamesRestriction ) ] ;
+            sh:nodeKind sh:IRI ;
+            sh:path dct:spatial ;
+            sh:severity sh:Warning ],
+        [ sh:description "A health Category According to the Article 51 of EHDS regulation." ;
+            sh:message "A non-EU managed concept is used to indicate the health category. Please align with a concept from https://hdeu-dcat.data.health.europa.eu/resource/authority/healthcategories, based on Article 51 of the EHDS regulation." ;
+            sh:node default1:HealthCategoryRestriction ;
+            sh:nodeKind sh:IRI ;
+            sh:path healthdcatap:healthCategory ;
             sh:severity sh:Violation ] ;
     sh:targetClass dcat:Dataset .
 
@@ -1681,18 +1682,26 @@ rdfs:Resource a sh:NodeShape ;
     rdfs:comment "See [DCAT-AP specs:Resource](https://semiceu.github.io/DCAT-AP/releases/3.0.0/#Resource)" ;
     sh:closed false ;
     sh:ignoredProperties ( rdf:type ) ;
-    sh:property [ sh:datatype xsd:string ;
-            sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
+    sh:property [ sh:description "This slot is described in more detail within the class in which it is used." ;
             sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
             sh:order 2 ;
-            sh:path dct:description ],
-        [ sh:datatype xsd:string ;
-            sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
+            sh:path dct:description ;
+            sh:uniqueLang true ],
+        [ sh:description "This slot is described in more detail within the class in which it is used." ;
             sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
             sh:order 1 ;
-            sh:path dct:title ],
+            sh:path dct:title ;
+            sh:uniqueLang true ],
+        [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:title ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
+        [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:description ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
         [ sh:description "A slot to provide an URI for an entity within this schema." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:IRI ;
@@ -1795,18 +1804,26 @@ rdfs:Resource a sh:NodeShape ;
     rdfs:comment "This abstract class is needed to create the union of Dataset, DatasetSeries, Catalogue and DataService for the range of the slot [primary_topic](https://nfdi-de.github.io/chem-dcat-ap/elements/primary_topic/)." ;
     sh:closed false ;
     sh:ignoredProperties ( rdf:type ) ;
-    sh:property [ sh:datatype xsd:string ;
-            sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
+    sh:property [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:title ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
+        [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:description ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
+        [ sh:description "This slot is described in more detail within the class in which it is used." ;
             sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
             sh:order 0 ;
-            sh:path dct:title ],
-        [ sh:datatype xsd:string ;
-            sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
+            sh:path dct:title ;
+            sh:uniqueLang true ],
+        [ sh:description "This slot is described in more detail within the class in which it is used." ;
             sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
             sh:order 1 ;
-            sh:path dct:description ] ;
+            sh:path dct:description ;
+            sh:uniqueLang true ] ;
     sh:targetClass <https://w3id.org/linkml/Any> .
 
 <https://w3id.org/nfdi-de/dcat-ap-plus/ClassifierMixin> a sh:NodeShape ;
@@ -1825,18 +1842,26 @@ rdfs:Resource a sh:NodeShape ;
     rdfs:comment "The supportive entities are supporting the main entities in the Application Profile. They are included in the Application Profile because they form the range of properties." ;
     sh:closed false ;
     sh:ignoredProperties ( dct:type rdf:type skos:notation skos:prefLabel time:hasBeginning time:hasEnd dcat:endDate dcat:hadRole dcat:startDate prov:agent prov:hadRole <https://w3id.org/nfdi-de/dcat-ap-plus/id> ) ;
-    sh:property [ sh:datatype xsd:string ;
-            sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
+    sh:property [ sh:description "This slot is described in more detail within the class in which it is used." ;
             sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
             sh:order 0 ;
-            sh:path dct:title ],
-        [ sh:datatype xsd:string ;
-            sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
+            sh:path dct:title ;
+            sh:uniqueLang true ],
+        [ sh:description "This slot is described in more detail within the class in which it is used." ;
             sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
             sh:order 1 ;
-            sh:path dct:description ] ;
+            sh:path dct:description ;
+            sh:uniqueLang true ],
+        [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:title ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
+        [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:description ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ] ;
     sh:targetClass <https://w3id.org/nfdi-de/dcat-ap-plus/SupportiveEntity> .
 
 default1:AccessRightRestriction a sh:NodeShape ;
@@ -1900,18 +1925,26 @@ dct:ProvenanceStatement a sh:NodeShape ;
     rdfs:comment "See [DCAT-AP specs:ProvenanceStatement](https://semiceu.github.io/DCAT-AP/releases/3.0.0/#ProvenanceStatement)" ;
     sh:closed false ;
     sh:ignoredProperties ( rdf:type ) ;
-    sh:property [ sh:datatype xsd:string ;
-            sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
+    sh:property [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:title ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
+        [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:description ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
+        [ sh:description "This slot is described in more detail within the class in which it is used." ;
             sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
             sh:order 0 ;
-            sh:path dct:title ],
-        [ sh:datatype xsd:string ;
-            sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
+            sh:path dct:title ;
+            sh:uniqueLang true ],
+        [ sh:description "This slot is described in more detail within the class in which it is used." ;
             sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
             sh:order 1 ;
-            sh:path dct:description ] ;
+            sh:path dct:description ;
+            sh:uniqueLang true ] ;
     sh:targetClass dct:ProvenanceStatement .
 
 dqv:QualityCertificate a sh:NodeShape ;
@@ -1929,18 +1962,26 @@ odrl:Policy a sh:NodeShape ;
     rdfs:comment "See [DCAT-AP specs:Policy](https://semiceu.github.io/DCAT-AP/releases/3.0.0/#Policy)" ;
     sh:closed false ;
     sh:ignoredProperties ( rdf:type ) ;
-    sh:property [ sh:datatype xsd:string ;
-            sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
+    sh:property [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:title ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
+        [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:description ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
+        [ sh:description "This slot is described in more detail within the class in which it is used." ;
             sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
             sh:order 0 ;
-            sh:path dct:title ],
-        [ sh:datatype xsd:string ;
-            sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
+            sh:path dct:title ;
+            sh:uniqueLang true ],
+        [ sh:description "This slot is described in more detail within the class in which it is used." ;
             sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
             sh:order 1 ;
-            sh:path dct:description ] ;
+            sh:path dct:description ;
+            sh:uniqueLang true ] ;
     sh:targetClass odrl:Policy .
 
 prov:Association a sh:NodeShape ;
@@ -1948,12 +1989,14 @@ prov:Association a sh:NodeShape ;
 This class, and the ready-to-use qualified_association slot below (already correctly ranged at Association), are built here even though this repo's own port never touches the Activity side at all (HealthDCAT-AP's SHACL doesn't reach it -- confirmed in Section 1 Check b of architecture-verification.md) and there's no Health<X> profile of Activity to narrow anything onto: this is exactly the kind of generic, domain-agnostic completion the merge layer exists to provide, so the downstream specialization repo gets a schema it only has to specialize, not one it has to finish first.""" ;
     sh:closed false ;
     sh:ignoredProperties ( rdf:type ) ;
-    sh:property [ sh:datatype xsd:string ;
-            sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 3 ;
-            sh:path dct:description ],
+    sh:property [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:title ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
+        [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:description ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
         [ sh:description """The role an agent played in a qualified Association -- PROV-O's own prov:hadRole, distinct from DatasetAttribution's had_role (dcat:hadRole, already defined by dcat-ap-plus and reused as-is): Association needed its own slot since dcat-ap-plus's had_role is hardwired to the dcat: predicate, not prov:. Range is a plain uriorcurie into an external codelist, not a nested Role object with title/description -- matches HealthDCAT-AP's own real qualifiedAttribution example (a bare ISO 19115 CI_RoleCode URI, not an inline dcat:Role), and avoids a real LinkML limitation found by testing: a class-plus-scalar any_of union between Role and uriorcurie doesn't reliably validate both shapes (see DatasetAttribution's own had_role in the port script for the fuller writeup of that test).
 Deliberately left with NO values_from here -- moved down to the specializing repo instead (ResHealth-DCAT-AP's own HealthAssociation, is_a: Association, narrowing this one slot via slot_usage). Matches dcat-ap-plus's own stated intent for the Association proposal (keep DCAT-AP+'s ontological commitment open, let sub-profiles bind controlled vocabularies) and the had_role precedent right above: this repo already treats predicate-level role slots as reused as-is, un-narrowed, at the merge layer. Confirmed directly, not assumed, that the subclass-plus-slot_usage mechanism works cleanly for this exact case (SchemaView, gen-python, gen-shacl all clean) before moving it -- see ResHealth-DCAT-AP's own reshealth_dcat_ap.yaml.""" ;
             sh:maxCount 1 ;
@@ -1961,19 +2004,25 @@ Deliberately left with NO values_from here -- moved down to the specializing rep
             sh:nodeKind sh:IRI ;
             sh:order 1 ;
             sh:path prov:hadRole ],
-        [ sh:datatype xsd:string ;
-            sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
+        [ sh:description "This slot is described in more detail within the class in which it is used." ;
             sh:nodeKind sh:Literal ;
-            sh:order 2 ;
-            sh:path dct:title ],
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+            sh:order 3 ;
+            sh:path dct:description ;
+            sh:uniqueLang true ],
         [ sh:class prov:Agent ;
             sh:description "The agent responsible in a qualified Association -- PROV-O's own prov:agent. Activity-scoped (AgenticEntity, prov:Agent), matching carried_out_by's own range -- distinct from DatasetAttribution's attribution_agent (Entity-scoped, Agent/foaf:Agent), confirmed correct by HealthDCAT-AP's own real qualifiedAttribution example, which types its agent value `a foaf:Agent, foaf:Organization`, never prov:Agent." ;
             sh:maxCount 1 ;
             sh:minCount 1 ;
             sh:nodeKind sh:IRI ;
             sh:order 0 ;
-            sh:path prov:agent ] ;
+            sh:path prov:agent ],
+        [ sh:description "This slot is described in more detail within the class in which it is used." ;
+            sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+            sh:order 2 ;
+            sh:path dct:title ;
+            sh:uniqueLang true ] ;
     sh:targetClass prov:Association .
 
 prov:Attribution a sh:NodeShape ;
@@ -1987,47 +2036,69 @@ prov:Attribution a sh:NodeShape ;
             sh:nodeKind sh:BlankNodeOrIRI ;
             sh:order 0 ;
             sh:path prov:agent ],
-        [ sh:datatype xsd:string ;
-            sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
+        [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:title ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
+        [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:title ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
+        [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:description ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
+        [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:description ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
+        [ sh:description "This slot is described in more detail within the class in which it is used." ;
             sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
             sh:order 3 ;
-            sh:path dct:description ],
-        [ sh:datatype xsd:string ;
-            sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 0 ;
-            sh:path dct:title ],
+            sh:path dct:description ;
+            sh:uniqueLang true ],
         [ sh:maxCount 1 ;
             sh:minCount 1 ;
             sh:nodeKind sh:IRI ;
             sh:order 1 ;
             sh:path dcat:hadRole ],
-        [ sh:datatype xsd:string ;
-            sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
+        [ sh:description "This slot is described in more detail within the class in which it is used." ;
             sh:nodeKind sh:Literal ;
-            sh:order 1 ;
-            sh:path dct:description ],
-        [ sh:datatype xsd:string ;
-            sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+            sh:order 0 ;
+            sh:path dct:title ;
+            sh:uniqueLang true ],
+        [ sh:description "This slot is described in more detail within the class in which it is used." ;
             sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
             sh:order 2 ;
-            sh:path dct:title ] ;
+            sh:path dct:title ;
+            sh:uniqueLang true ],
+        [ sh:description "This slot is described in more detail within the class in which it is used." ;
+            sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+            sh:order 1 ;
+            sh:path dct:description ;
+            sh:uniqueLang true ] ;
     sh:targetClass prov:Attribution .
 
 prov:SoftwareAgent a sh:NodeShape ;
     rdfs:comment "An instrument composed of a series of instructions that can be interpreted by or directly executed by a computer." ;
     sh:closed false ;
     sh:ignoredProperties ( rdf:type ) ;
-    sh:property [ sh:datatype xsd:string ;
-            sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
+    sh:property [ sh:description "This slot is described in more detail within the class in which it is used." ;
             sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
             sh:order 2 ;
-            sh:path dct:description ],
+            sh:path dct:description ;
+            sh:uniqueLang true ],
+        [ sh:description "This slot is described in more detail within the class in which it is used." ;
+            sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+            sh:order 1 ;
+            sh:path dct:title ;
+            sh:uniqueLang true ],
         [ sh:class prov:SoftwareAgent ;
             sh:description "The slot to specify parts of a Software that are themselves Software." ;
             sh:nodeKind sh:IRI ;
@@ -2039,12 +2110,14 @@ prov:SoftwareAgent a sh:NodeShape ;
             sh:nodeKind sh:IRI ;
             sh:order 8 ;
             sh:path dct:type ],
-        [ sh:datatype xsd:string ;
-            sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 1 ;
-            sh:path dct:title ],
+        [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:title ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
+        [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:description ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
         [ sh:class prov:Agent ;
             sh:description "The slot to provide the AgenticEntity of which theAgenticEntity is a part." ;
             sh:nodeKind sh:IRI ;
@@ -2101,18 +2174,26 @@ time:Instant a sh:NodeShape ;
     rdfs:comment "See [DCAT-AP specs:TimeInstant](https://semiceu.github.io/DCAT-AP/releases/3.0.0/#TimeInstant)" ;
     sh:closed false ;
     sh:ignoredProperties ( rdf:type ) ;
-    sh:property [ sh:datatype xsd:string ;
-            sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
+    sh:property [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:title ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
+        [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:description ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
+        [ sh:description "This slot is described in more detail within the class in which it is used." ;
             sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
             sh:order 0 ;
-            sh:path dct:title ],
-        [ sh:datatype xsd:string ;
-            sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
+            sh:path dct:title ;
+            sh:uniqueLang true ],
+        [ sh:description "This slot is described in more detail within the class in which it is used." ;
             sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
             sh:order 1 ;
-            sh:path dct:description ] ;
+            sh:path dct:description ;
+            sh:uniqueLang true ] ;
     sh:targetClass time:Instant .
 
 prov:Plan a sh:NodeShape ;
@@ -2125,18 +2206,26 @@ prov:Plan a sh:NodeShape ;
             sh:nodeKind sh:IRI ;
             sh:order 2 ;
             sh:path dct:type ],
-        [ sh:datatype xsd:string ;
-            sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
+        [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:title ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
+        [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:description ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
+        [ sh:description "This slot is described in more detail within the class in which it is used." ;
             sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
             sh:order 0 ;
-            sh:path dct:title ],
-        [ sh:datatype xsd:string ;
-            sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
+            sh:path dct:title ;
+            sh:uniqueLang true ],
+        [ sh:description "This slot is described in more detail within the class in which it is used." ;
             sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
             sh:order 1 ;
-            sh:path dct:description ] ;
+            sh:path dct:description ;
+            sh:uniqueLang true ] ;
     sh:targetClass prov:Plan .
 
 :Distribution_Shape a sh:NodeShape ;
@@ -2256,18 +2345,26 @@ prov:Location a sh:NodeShape ;
             sh:nodeKind sh:IRI ;
             sh:order 2 ;
             sh:path dct:type ],
-        [ sh:datatype xsd:string ;
-            sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
+        [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:title ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
+        [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:description ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
+        [ sh:description "This slot is described in more detail within the class in which it is used." ;
             sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
             sh:order 0 ;
-            sh:path dct:title ],
-        [ sh:datatype xsd:string ;
-            sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
+            sh:path dct:title ;
+            sh:uniqueLang true ],
+        [ sh:description "This slot is described in more detail within the class in which it is used." ;
             sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
             sh:order 1 ;
-            sh:path dct:description ] ;
+            sh:path dct:description ;
+            sh:uniqueLang true ] ;
     sh:targetClass prov:Location .
 
 <http://qudt.org/schema/qudt/Quantity> a sh:NodeShape ;
@@ -2287,6 +2384,14 @@ prov:Location a sh:NodeShape ;
             sh:nodeKind sh:Literal ;
             sh:order 2 ;
             sh:path prov:value ],
+        [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:title ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
+        [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:description ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
         [ sh:class schema1:DefinedTerm ;
             sh:maxCount 1 ;
             sh:nodeKind sh:IRI ;
@@ -2299,59 +2404,75 @@ prov:Location a sh:NodeShape ;
             sh:nodeKind sh:IRI ;
             sh:order 3 ;
             sh:path <http://qudt.org/schema/qudt/hasQuantityKind> ],
-        [ sh:datatype xsd:string ;
-            sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
+        [ sh:description "This slot is described in more detail within the class in which it is used." ;
             sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
             sh:order 0 ;
-            sh:path dct:title ],
-        [ sh:datatype xsd:string ;
-            sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
+            sh:path dct:title ;
+            sh:uniqueLang true ],
+        [ sh:description "This slot is described in more detail within the class in which it is used." ;
             sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
             sh:order 1 ;
-            sh:path dct:description ] ;
+            sh:path dct:description ;
+            sh:uniqueLang true ] ;
     sh:targetClass <http://qudt.org/schema/qudt/Quantity> .
 
 eli:LegalResource a sh:NodeShape ;
     rdfs:comment "See [DCAT-AP specs:LegalResource](https://semiceu.github.io/DCAT-AP/releases/3.0.0/#LegalResource)" ;
     sh:closed false ;
     sh:ignoredProperties ( rdf:type ) ;
-    sh:property [ sh:datatype xsd:string ;
-            sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
+    sh:property [ sh:description "This slot is described in more detail within the class in which it is used." ;
             sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
             sh:order 2 ;
-            sh:path dct:description ],
-        [ sh:datatype xsd:string ;
-            sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 1 ;
-            sh:path dct:title ],
+            sh:path dct:description ;
+            sh:uniqueLang true ],
+        [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:title ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
+        [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:description ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
         [ sh:description "A slot to provide an URI for an entity within this schema." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:IRI ;
             sh:order 0 ;
-            sh:path <https://w3id.org/nfdi-de/dcat-ap-plus/id> ] ;
+            sh:path <https://w3id.org/nfdi-de/dcat-ap-plus/id> ],
+        [ sh:description "This slot is described in more detail within the class in which it is used." ;
+            sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+            sh:order 1 ;
+            sh:path dct:title ;
+            sh:uniqueLang true ] ;
     sh:targetClass eli:LegalResource .
 
 foaf:Document a sh:NodeShape ;
     rdfs:comment "See [DCAT-AP specs:Document](https://semiceu.github.io/DCAT-AP/releases/3.0.0/#Document)" ;
     sh:closed false ;
     sh:ignoredProperties ( rdf:type ) ;
-    sh:property [ sh:datatype xsd:string ;
-            sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
+    sh:property [ sh:description "This slot is described in more detail within the class in which it is used." ;
             sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
             sh:order 2 ;
-            sh:path dct:description ],
-        [ sh:datatype xsd:string ;
-            sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
+            sh:path dct:description ;
+            sh:uniqueLang true ],
+        [ sh:description "This slot is described in more detail within the class in which it is used." ;
             sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
             sh:order 1 ;
-            sh:path dct:title ],
+            sh:path dct:title ;
+            sh:uniqueLang true ],
+        [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:title ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
+        [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:description ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
         [ sh:description "A slot to provide an URI for an entity within this schema." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:IRI ;
@@ -2365,23 +2486,35 @@ prov:Agent a sh:NodeShape ;
     sh:closed false ;
     sh:ignoredProperties ( rdf:type ),
         ( rdf:type ) ;
-    sh:property [ sh:datatype xsd:string ;
-            sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
+    sh:property [ sh:description "This slot is described in more detail within the class in which it is used." ;
             sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
             sh:order 2 ;
-            sh:path dct:description ],
-        [ sh:datatype xsd:string ;
-            sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
+            sh:path dct:description ;
+            sh:uniqueLang true ],
+        [ sh:description "This slot is described in more detail within the class in which it is used." ;
             sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
             sh:order 2 ;
-            sh:path dct:description ],
+            sh:path dct:description ;
+            sh:uniqueLang true ],
         [ sh:class prov:Agent ;
             sh:description "The slot to specify parts of a Device that are themselves Devices." ;
             sh:nodeKind sh:IRI ;
             sh:order 6 ;
             sh:path dct:hasPart ],
+        [ sh:description "This slot is described in more detail within the class in which it is used." ;
+            sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+            sh:order 1 ;
+            sh:path dct:title ;
+            sh:uniqueLang true ],
+        [ sh:description "This slot is described in more detail within the class in which it is used." ;
+            sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+            sh:order 1 ;
+            sh:path dct:title ;
+            sh:uniqueLang true ],
         [ sh:class schema1:DefinedTerm ;
             sh:description "This slot is described in more detail within the class in which it is used." ;
             sh:maxCount 1 ;
@@ -2394,6 +2527,22 @@ prov:Agent a sh:NodeShape ;
             sh:nodeKind sh:IRI ;
             sh:order 8 ;
             sh:path dct:type ],
+        [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:title ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
+        [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:title ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
+        [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:description ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
+        [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:description ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
         [ sh:class adms:Identifier ;
             sh:description "A slot to provide a secondary identifier for an Instrument." ;
             sh:nodeKind sh:BlankNodeOrIRI ;
@@ -2404,18 +2553,6 @@ prov:Agent a sh:NodeShape ;
             sh:nodeKind sh:IRI ;
             sh:order 6 ;
             sh:path dct:hasPart ],
-        [ sh:datatype xsd:string ;
-            sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 1 ;
-            sh:path dct:title ],
-        [ sh:datatype xsd:string ;
-            sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 1 ;
-            sh:path dct:title ],
         [ sh:class prov:Agent ;
             sh:description "The slot to provide the AgenticEntity of which theAgenticEntity is a part." ;
             sh:nodeKind sh:IRI ;
@@ -2500,12 +2637,6 @@ prov:Entity a sh:NodeShape ;
             sh:nodeKind sh:IRI ;
             sh:order 0 ;
             sh:path prov:wasGeneratedBy ],
-        [ sh:datatype xsd:string ;
-            sh:description "The slot to provide a title for the Entity." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 0 ;
-            sh:path dct:title ],
         [ sh:class schema1:DefinedTerm ;
             sh:description "This slot is described in more detail within the class in which it is used." ;
             sh:maxCount 1 ;
@@ -2524,18 +2655,50 @@ prov:Entity a sh:NodeShape ;
             sh:nodeKind sh:IRI ;
             sh:order 8 ;
             sh:path dct:type ],
-        [ sh:datatype xsd:string ;
-            sh:description "The slot to provide a description for the EvaluatedEntity." ;
-            sh:maxCount 1 ;
+        [ sh:description "The slot to provide a title for the EvaluatedEntity." ;
             sh:nodeKind sh:Literal ;
-            sh:order 2 ;
-            sh:path dct:description ],
-        [ sh:datatype xsd:string ;
-            sh:description "The slot to provide a description for the EvaluatedEntity." ;
-            sh:maxCount 1 ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+            sh:order 1 ;
+            sh:path dct:title ;
+            sh:uniqueLang true ],
+        [ sh:description "The slot to provide a title for the EvaluatedEntity." ;
             sh:nodeKind sh:Literal ;
-            sh:order 2 ;
-            sh:path dct:description ],
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+            sh:order 1 ;
+            sh:path dct:title ;
+            sh:uniqueLang true ],
+        [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:title ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
+        [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:title ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
+        [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:title ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
+        [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:title ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
+        [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:description ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
+        [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:description ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
+        [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:description ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
+        [ sh:description "Text may carry a language tag: one value per language, and at most one without a tag (scripts/gen_merged_shacl.py, accept_language_tagged_text)." ;
+            sh:path dct:description ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:datatype xsd:string ] ],
         [ sh:class prov:Entity ;
             sh:description "A slot to provide a part of the Entity." ;
             sh:nodeKind sh:IRI ;
@@ -2546,46 +2709,40 @@ prov:Entity a sh:NodeShape ;
             sh:nodeKind sh:IRI ;
             sh:order 7 ;
             sh:path dct:hasPart ],
-        [ sh:datatype xsd:string ;
-            sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
+        [ sh:class prov:Entity ;
+            sh:description "The slot to specify an Entity of which the Entity is a part." ;
+            sh:nodeKind sh:IRI ;
+            sh:order 8 ;
+            sh:path dct:isPartOf ],
+        [ sh:class prov:Entity ;
+            sh:description "The slot to specify an Entity of which the Entity is a part." ;
+            sh:nodeKind sh:IRI ;
+            sh:order 8 ;
+            sh:path dct:isPartOf ],
+        [ sh:description "The slot to provide a title for the Entity." ;
             sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
             sh:order 0 ;
-            sh:path dct:title ],
-        [ sh:datatype xsd:string ;
-            sh:description "This slot is described in more detail within the class in which it is used." ;
-            sh:maxCount 1 ;
+            sh:path dct:title ;
+            sh:uniqueLang true ],
+        [ sh:description "The slot to provide a description for the Entity." ;
             sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
             sh:order 1 ;
-            sh:path dct:description ],
-        [ sh:class prov:Entity ;
-            sh:description "The slot to specify an Entity of which the Entity is a part." ;
-            sh:nodeKind sh:IRI ;
-            sh:order 8 ;
-            sh:path dct:isPartOf ],
-        [ sh:class prov:Entity ;
-            sh:description "The slot to specify an Entity of which the Entity is a part." ;
-            sh:nodeKind sh:IRI ;
-            sh:order 8 ;
-            sh:path dct:isPartOf ],
-        [ sh:datatype xsd:string ;
-            sh:description "The slot to provide a description for the Entity." ;
-            sh:maxCount 1 ;
+            sh:path dct:description ;
+            sh:uniqueLang true ],
+        [ sh:description "The slot to provide a description for the EvaluatedEntity." ;
             sh:nodeKind sh:Literal ;
-            sh:order 1 ;
-            sh:path dct:description ],
-        [ sh:datatype xsd:string ;
-            sh:description "The slot to provide a title for the EvaluatedEntity." ;
-            sh:maxCount 1 ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+            sh:order 2 ;
+            sh:path dct:description ;
+            sh:uniqueLang true ],
+        [ sh:description "The slot to provide a description for the EvaluatedEntity." ;
             sh:nodeKind sh:Literal ;
-            sh:order 1 ;
-            sh:path dct:title ],
-        [ sh:datatype xsd:string ;
-            sh:description "The slot to provide a title for the EvaluatedEntity." ;
-            sh:maxCount 1 ;
-            sh:nodeKind sh:Literal ;
-            sh:order 1 ;
-            sh:path dct:title ],
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+            sh:order 2 ;
+            sh:path dct:description ;
+            sh:uniqueLang true ],
         [ sh:class prov:Entity ;
             sh:description "The slot to specify an Entity of which the Entity is a part." ;
             sh:nodeKind sh:IRI ;
@@ -2612,6 +2769,18 @@ prov:Entity a sh:NodeShape ;
             sh:nodeKind sh:IRI ;
             sh:order 3 ;
             sh:path dct:type ],
+        [ sh:description "This slot is described in more detail within the class in which it is used." ;
+            sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+            sh:order 0 ;
+            sh:path dct:title ;
+            sh:uniqueLang true ],
+        [ sh:description "This slot is described in more detail within the class in which it is used." ;
+            sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+            sh:order 1 ;
+            sh:path dct:description ;
+            sh:uniqueLang true ],
         [ sh:description "Several slots share this predicate; a value is valid if it matches one of the options (scripts/gen_merged_shacl.py, merge_conflicting_class_constraints)." ;
             sh:or ( [ sh:class <http://qudt.org/schema/qudt/Quantity> ;
                         sh:nodeKind sh:BlankNodeOrIRI ] [ sh:class prov:Entity ;
@@ -2642,11 +2811,6 @@ Can't be done by narrowing HealthDataset.was_generated_by's range directly onto 
             sh:nodeKind sh:BlankNodeOrIRI ;
             sh:order 0 ;
             sh:path prov:qualifiedAssociation ],
-        [ sh:datatype xsd:string ;
-            sh:description "The slot to provide a description for the Activity." ;
-            sh:nodeKind sh:Literal ;
-            sh:order 7 ;
-            sh:path dct:description ],
         [ sh:description "This slot is described in more detail within the class in which it is used." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:IRI ;
@@ -2695,16 +2859,6 @@ Can't be done by narrowing HealthDataset.was_generated_by's range directly onto 
             sh:nodeKind sh:IRI ;
             sh:order 15 ;
             sh:path dct:isPartOf ],
-        [ sh:datatype xsd:string ;
-            sh:description "The slot to provide a description for the Activity." ;
-            sh:nodeKind sh:Literal ;
-            sh:order 2 ;
-            sh:path dct:description ],
-        [ sh:datatype xsd:string ;
-            sh:description "The slot to provide a description for the Activity." ;
-            sh:nodeKind sh:Literal ;
-            sh:order 2 ;
-            sh:path dct:description ],
         [ sh:class prov:Activity ;
             sh:description "The slot to provide an Activity of which the Activity is a part." ;
             sh:nodeKind sh:IRI ;
@@ -2740,6 +2894,16 @@ Can't be done by narrowing HealthDataset.was_generated_by's range directly onto 
             sh:nodeKind sh:IRI ;
             sh:order 12 ;
             sh:path prov:wasInformedBy ],
+        [ sh:description "The slot to provide a description for the Activity." ;
+            sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+            sh:order 2 ;
+            sh:path dct:description ],
+        [ sh:description "The slot to provide a description for the Activity." ;
+            sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+            sh:order 2 ;
+            sh:path dct:description ],
         [ sh:description "A slot to provide an URI for an entity within this schema." ;
             sh:maxCount 1 ;
             sh:nodeKind sh:IRI ;
@@ -2750,6 +2914,21 @@ Can't be done by narrowing HealthDataset.was_generated_by's range directly onto 
             sh:nodeKind sh:IRI ;
             sh:order 4 ;
             sh:path <https://w3id.org/nfdi-de/dcat-ap-plus/id> ],
+        [ sh:description "The slot to provide a description for the Activity." ;
+            sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+            sh:order 6 ;
+            sh:path dct:description ],
+        [ sh:description "The slot to provide a description for the Activity." ;
+            sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+            sh:order 6 ;
+            sh:path dct:description ],
+        [ sh:description "The slot to provide a title for the Activity." ;
+            sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+            sh:order 6 ;
+            sh:path dct:title ],
         [ sh:class adms:Identifier ;
             sh:description "The slot to provide a secondary identifier of the Activity." ;
             sh:nodeKind sh:BlankNodeOrIRI ;
@@ -2853,16 +3032,6 @@ Can't be done by narrowing HealthDataset.was_generated_by's range directly onto 
             sh:nodeKind sh:IRI ;
             sh:order 10 ;
             sh:path prov:generated ],
-        [ sh:datatype xsd:string ;
-            sh:description "The slot to provide a description for the Activity." ;
-            sh:nodeKind sh:Literal ;
-            sh:order 6 ;
-            sh:path dct:description ],
-        [ sh:datatype xsd:string ;
-            sh:description "The slot to provide a description for the Activity." ;
-            sh:nodeKind sh:Literal ;
-            sh:order 6 ;
-            sh:path dct:description ],
         [ sh:class prov:Activity ;
             sh:description "The slot to provide an Activity that is part of the Activity." ;
             sh:nodeKind sh:IRI ;
@@ -2873,6 +3042,21 @@ Can't be done by narrowing HealthDataset.was_generated_by's range directly onto 
             sh:nodeKind sh:IRI ;
             sh:order 4 ;
             sh:path dct:hasPart ],
+        [ sh:description "The slot to provide a description for the Activity." ;
+            sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+            sh:order 7 ;
+            sh:path dct:description ],
+        [ sh:description "The slot to provide a title for the Activity." ;
+            sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+            sh:order 5 ;
+            sh:path dct:title ],
+        [ sh:description "The slot to provide a title for the Activity." ;
+            sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+            sh:order 5 ;
+            sh:path dct:title ],
         [ sh:class prov:Activity ;
             sh:description "The slot to specify the Activity about which the DataGeneratingActivity produced information." ;
             sh:nodeKind sh:IRI ;
@@ -2883,11 +3067,6 @@ Can't be done by narrowing HealthDataset.was_generated_by's range directly onto 
             sh:nodeKind sh:IRI ;
             sh:order 1 ;
             sh:path prov:wasInformedBy ],
-        [ sh:datatype xsd:string ;
-            sh:description "The slot to provide a title for the Activity." ;
-            sh:nodeKind sh:Literal ;
-            sh:order 6 ;
-            sh:path dct:title ],
         [ sh:class prov:Activity ;
             sh:description "The slot to provide a previous Activity that informed the Activity by being causally via a shared participant." ;
             sh:nodeKind sh:IRI ;
@@ -2898,15 +3077,15 @@ Can't be done by narrowing HealthDataset.was_generated_by's range directly onto 
             sh:nodeKind sh:IRI ;
             sh:order 7 ;
             sh:path prov:wasInformedBy ],
-        [ sh:datatype xsd:string ;
-            sh:description "The slot to provide a title for the Activity." ;
+        [ sh:description "The slot to provide a title for the Activity." ;
             sh:nodeKind sh:Literal ;
-            sh:order 5 ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+            sh:order 1 ;
             sh:path dct:title ],
-        [ sh:datatype xsd:string ;
-            sh:description "The slot to provide a title for the Activity." ;
+        [ sh:description "The slot to provide a title for the Activity." ;
             sh:nodeKind sh:Literal ;
-            sh:order 5 ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+            sh:order 1 ;
             sh:path dct:title ],
         [ sh:class prov:Activity ;
             sh:description "The slot to provide an Activity of which the Activity is a part." ;
@@ -2923,16 +3102,6 @@ Can't be done by narrowing HealthDataset.was_generated_by's range directly onto 
             sh:nodeKind sh:BlankNodeOrIRI ;
             sh:order 8 ;
             sh:path adms:identifier ],
-        [ sh:datatype xsd:string ;
-            sh:description "The slot to provide a title for the Activity." ;
-            sh:nodeKind sh:Literal ;
-            sh:order 1 ;
-            sh:path dct:title ],
-        [ sh:datatype xsd:string ;
-            sh:description "The slot to provide a title for the Activity." ;
-            sh:nodeKind sh:Literal ;
-            sh:order 1 ;
-            sh:path dct:title ],
         [ sh:description "Several slots share this predicate; a value is valid if it matches one of the options (scripts/gen_merged_shacl.py, merge_conflicting_class_constraints)." ;
             sh:or ( [ sh:class <http://qudt.org/schema/qudt/Quantity> ;
                         sh:nodeKind sh:BlankNodeOrIRI ] [ sh:class prov:Entity ;

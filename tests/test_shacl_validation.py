@@ -40,7 +40,7 @@ from linkml_runtime import SchemaView
 from linkml_runtime.dumpers import rdflib_dumper
 from rdflib import FOAF, SKOS, Graph, Literal, Namespace, URIRef
 from rdflib.collection import Collection
-from rdflib.namespace import DCTERMS, RDF
+from rdflib.namespace import DCTERMS, RDF, XSD
 
 import health_dcat_ap_plus.datamodel.health_dcat_ap_plus as dm
 
@@ -548,6 +548,73 @@ def test_attribute_and_used_nodes_on_the_generating_activity(case):
     signatures = _validate(data, _merged_shapes_graph())
     assert signatures - KNOWN_FIXTURE_WARNINGS == expected_new
     assert KNOWN_FIXTURE_WARNINGS <= signatures
+
+
+# ---------------------------------------------------------------------------
+# Text in several languages: accept_language_tagged_text
+# ---------------------------------------------------------------------------
+# A catalogue gives titles, descriptions and keywords in several languages (in
+# France, French and English). Our own shapes asked for xsd:string, which a
+# language-tagged literal is not, and allowed one title on a prov:Entity;
+# datasets follow the official shapes, which accept any literal.
+_USED_ENTITY = "{ACT} prov:used s:e1 .\ns:e1 a prov:Entity ; "
+_LANGUAGE_CASES = {
+    "the_activity_in_two_languages": (
+        '{ACT} dcterms:title "Follow-up"@en, "Suivi"@fr ; dcterms:description "Yearly."@en, "Annuel."@fr .\n',
+        frozenset(),
+    ),
+    "a_single_valued_title_in_two_languages": (_USED_ENTITY + 'dcterms:title "Register"@en, "Registre"@fr .\n', frozenset()),
+    "a_single_valued_title_plain_and_tagged": (_USED_ENTITY + 'dcterms:title "Register", "Registre"@fr .\n', frozenset()),
+    "two_titles_in_one_language": (
+        _USED_ENTITY + 'dcterms:title "Register"@en, "Registry"@en .\n',
+        frozenset({("Violation", "UniqueLangConstraintComponent", "title")}),
+    ),
+    "two_titles_without_a_language": (
+        _USED_ENTITY + 'dcterms:title "Register", "Registry" .\n',
+        frozenset({("Violation", "QualifiedMaxCountConstraintComponent", "title")}),
+    ),
+    "a_title_that_is_not_text": (_USED_ENTITY + "dcterms:title 12 .\n", frozenset({("Violation", "OrConstraintComponent", "title")})),
+}
+
+
+@needs_official_clone
+@pytest.mark.parametrize("case", sorted(_LANGUAGE_CASES))
+def test_titles_and_descriptions_in_several_languages(case):
+    """One title per language is allowed where a slot is single-valued; two in
+    one language, two without a language, or a number, are still refused."""
+    turtle, expected_new = _LANGUAGE_CASES[case]
+    data = Graph()
+    data += _fixture_graph_with_official_environment()
+    activity = next(iter(data.objects(None, Namespace("http://www.w3.org/ns/prov#").wasGeneratedBy)))
+    data.parse(data=_PREFIXES + turtle.replace("{ACT}", f"<{activity}>"), format="turtle")
+    signatures = _validate(data, _merged_shapes_graph())
+    assert signatures - KNOWN_FIXTURE_WARNINGS == expected_new
+    assert KNOWN_FIXTURE_WARNINGS <= signatures
+
+
+def _text_shapes(max_count: int) -> Graph:
+    return Graph().parse(
+        data=_CONFLICT_PREFIXES
+        + f"""@prefix dcterms: <http://purl.org/dc/terms/> . @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+ex:Shape a sh:NodeShape ; sh:targetClass ex:Thing ;
+  sh:property [ sh:path dcterms:title ; sh:datatype xsd:string ; sh:maxCount {max_count} ] ,
+              [ sh:path ex:code ; sh:datatype xsd:string ; sh:maxCount 1 ] .
+""",
+        format="turtle",
+    )
+
+
+def test_language_tags_are_accepted_on_text_predicates_only():
+    shapes = _text_shapes(1)
+    assert gen_merged_shacl.accept_language_tagged_text(shapes) == 1
+    (code,) = _property_shapes_on(shapes, URIRef("http://example.org/code"))
+    assert shapes.value(code, _SH.datatype) == XSD.string and shapes.value(code, _SH.maxCount) == Literal(1)
+    assert gen_merged_shacl.accept_language_tagged_text(shapes) == 0  # idempotent
+
+
+def test_language_step_refuses_a_cardinality_it_cannot_translate():
+    with pytest.raises(RuntimeError, match="maxCount"):
+        gen_merged_shacl.accept_language_tagged_text(_text_shapes(3))
 
 
 def test_blank_node_relabelling_is_stable_and_lossless():

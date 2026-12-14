@@ -243,7 +243,10 @@ repeat of that forensic record.
   attributes; `prov:used`: entities and the realized plan) produced conflicting
   `sh:class` property shapes, so no attribute node and no used entity could
   validate on an Activity; they are now one `sh:or`. To raise upstream on
-  dcat-ap-plus (the shared `slot_uri`s are the cause).
+  dcat-ap-plus (the shared `slot_uri`s are the cause). **A fifth, 2026-12-14**
+  (seventeenth finding): LinkML has no type for language-tagged text, so our
+  shapes refused a title or description in French; titles, descriptions and
+  keywords may now carry a language tag, one per language.
 - **HealthDCAT-AP itself is still moving** (open upstream issues, read on
   2026-10-21 at https://code.europa.eu/healthdataeu/healthdcat-ap/-/issues).
   What each would change here: #43 (the shape without `sh:path`; our loader

@@ -1885,3 +1885,30 @@ three unit tests of the rewrite on tiny graphs and ten cases on the fixture.
 **Not done.** Our own generated shapes alone still carry the conflicts (the merge
 repairs a copy); the upstream cause is dcat-ap-plus's shared `slot_uri`s, to be
 raised there.
+
+### A seventeenth finding: a title in two languages was refused everywhere outside the dataset
+
+Found on 2026-12-11 while writing a prototype French catalogue of studies and
+datasets from a profile built on this schema: every French or English text on a
+study or activity failed. LinkML has no type for language-tagged text, so
+`range: string` became `sh:datatype xsd:string`, which `"Suivi"@fr` (an
+`rdf:langString`) is not; and the single-valued `title` and `description` of 16
+node shapes (`prov:Entity`, `prov:Plan`, ...) also capped a text at one value, so
+two languages could not be written there at all. Datasets were never affected:
+their shapes are the official ones, which ask only for a literal.
+
+**The fix, the fifth workaround** (`accept_language_tagged_text`): on our own
+shapes, `dct:title`, `dct:description` and `dcat:keyword` accept `xsd:string` or
+`rdf:langString` (`sh:or`), and `sh:maxCount 1` becomes `sh:uniqueLang true` plus
+"at most one value without a tag" (`sh:qualifiedMaxCount 1` on `xsd:string`): one
+title per language, one untagged title at most. Checked structurally against the
+previous file (line endings normalised): 17 node shapes of 108 differ, on
+`dct:title` and `dct:description` only. `tests/test_shacl_validation.py`: six
+cases on the fixture (two in one language, two untagged and a number still fail)
+and two unit tests.
+
+**Not done.** `prov:value` (attribute values) stays a plain string. Only the merged
+shapes changed: the Python classes, the JSON Schema and the plain generated SHACL
+still hold one untagged string where a slot is single-valued, so bilingual data is
+written as RDF, not through them. The deeper fix would be a language-tagged text
+type in LinkML.
