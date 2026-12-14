@@ -201,6 +201,10 @@
          <lastmod>2026-12-14</lastmod>
     </url>
     <url>
+         <loc>https://portail-fresh.github.io/Health-DCAT-AP-plus/elements/HealthCustodianAgent/</loc>
+         <lastmod>2026-12-14</lastmod>
+    </url>
+    <url>
          <loc>https://portail-fresh.github.io/Health-DCAT-AP-plus/elements/HealthDataService/</loc>
          <lastmod>2026-12-14</lastmod>
     </url>
@@ -950,6 +954,10 @@
     </url>
     <url>
          <loc>https://portail-fresh.github.io/Health-DCAT-AP-plus/elements/title/</loc>
+         <lastmod>2026-12-14</lastmod>
+    </url>
+    <url>
+         <loc>https://portail-fresh.github.io/Health-DCAT-AP-plus/elements/trusted_health_data_holder/</loc>
          <lastmod>2026-12-14</lastmod>
     </url>
     <url>

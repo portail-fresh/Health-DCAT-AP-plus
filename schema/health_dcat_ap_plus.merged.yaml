@@ -29,7 +29,7 @@ prefixes:
     prefix_reference: https://w3id.org/nfdi-de/dcat-ap-plus/
   healthdcatap:
     prefix_prefix: healthdcatap
-    prefix_reference: http://healthdataportal.eu/ns/health#
+    prefix_reference: https://data.health.europa.eu/healthdcat-ap/ns/health/
   dcterms:
     prefix_prefix: dcterms
     prefix_reference: http://purl.org/dc/terms/
@@ -2252,7 +2252,7 @@ slots:
     owner: HealthDataset
     domain_of:
     - HealthDataset
-    range: HealthAgent
+    range: HealthCustodianAgent
     inlined: true
     inlined_as_list: true
   health_category:
@@ -2475,11 +2475,24 @@ slots:
     owner: HealthPublisherAgent
     domain_of:
     - HealthAgent
+    - HealthCustodianAgent
     - HealthPublisherAgent
     range: ContactPoint
     required: true
     inlined: true
     inlined_as_list: true
+  trusted_health_data_holder:
+    name: trusted_health_data_holder
+    definition_uri: https://w3id.org/portail-fresh/Health-DCAT-AP-plus/trusted_health_data_holder
+    from_schema: https://w3id.org/portail-fresh/Health-DCAT-AP-plus/healthdcat_ap_non_public
+    mappings:
+    - healthdcatap:trustedHealthDataHolder
+    slot_uri: healthdcatap:trustedHealthDataHolder
+    owner: HealthCustodianAgent
+    domain_of:
+    - HealthCustodianAgent
+    range: boolean
+    required: true
   has_url:
     name: has_url
     definition_uri: https://w3id.org/portail-fresh/Health-DCAT-AP-plus/has_url
@@ -9855,6 +9868,19 @@ classes:
     - Agent_type
     - agent_contact_point
     class_uri: foaf:Agent
+  HealthCustodianAgent:
+    name: HealthCustodianAgent
+    definition_uri: https://w3id.org/portail-fresh/Health-DCAT-AP-plus/HealthCustodianAgent
+    from_schema: https://w3id.org/portail-fresh/Health-DCAT-AP-plus/healthdcat_ap_non_public
+    exact_mappings:
+    - foaf:Agent
+    is_a: Agent
+    slots:
+    - Agent_name
+    - Agent_type
+    - agent_contact_point
+    - trusted_health_data_holder
+    class_uri: foaf:Agent
   HealthPublisherAgent:
     name: HealthPublisherAgent
     definition_uri: https://w3id.org/portail-fresh/Health-DCAT-AP-plus/HealthPublisherAgent
@@ -10084,5 +10110,5 @@ classes:
     class_uri: prov:Attribution
 metamodel_version: 1.12.0
 source_file: health_dcat_ap_plus.yaml
-source_file_date: '2026-12-14T10:28:55'
-source_file_size: 11741
+source_file_date: '2026-12-14T10:42:05'
+source_file_size: 11758

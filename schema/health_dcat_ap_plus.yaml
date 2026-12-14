@@ -22,7 +22,7 @@ prefixes:
   # that name -- see the comment on the next prefix group for why -- and the
   # import below goes through the same label.
   dcatap_plus: https://w3id.org/nfdi-de/dcat-ap-plus/
-  healthdcatap: http://healthdataportal.eu/ns/health#
+  healthdcatap: https://data.health.europa.eu/healthdcat-ap/ns/health/
   # The prefixes below are already declared in dcatap_plus's/healthdcat_ap_non_public's
   # own prefixes: block, but LinkML's gen-shacl/gen-owl don't propagate an
   # imported schema's prefixes into the generated Turtle -- confirmed on
