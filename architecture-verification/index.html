@@ -2245,7 +2245,8 @@ for release 7.</p>
    the 13 classes of <code>EXTERNAL_VOCABULARY_STUB_CLASSES</code>, which are the remaining
    judgment calls (terms authored in external vocabularies, whose real
    language-tagged <code>dct:title</code>/<code>dct:description</code> fail our <code>xsd:string</code> datatype);</li>
-<li>with three <code>GENERATOR_WORKAROUNDS</code> applied to what is left, each of which
+<li>with four <code>GENERATOR_WORKAROUNDS</code> (the fourth was added later, see the
+   sixteenth finding) applied to what is left, each of which
    raises when it finds nothing to change (so the day LinkML fixes
    <a href="https://github.com/linkml/linkml/issues/3931">#3931</a> or
    <a href="https://github.com/linkml/linkml/issues/3932">#3932</a> it has to be deleted):
@@ -2257,7 +2258,8 @@ for release 7.</p>
    example (documentation of that is open upstream, #53), and dcat-ap-plus
    wants a <code>DefinedTerm</code>. That last one widens the class check; it does <em>not</em>
    bind the activity to the health-activity table, which the official shapes
-   already do;</li>
+   already do; and, the fourth, the <code>sh:class</code> constraints that several slots put
+   on one predicate (<code>dcterms:relation</code>, <code>prov:used</code>) become one <code>sh:or</code>;</li>
 <li>plus the official graph. <code>graph-guard.ttl</code> is not included: it keeps the
    hosted service from judging non-dataset documents, it is not a constraint on
    dataset metadata, and a shapes graph applied to a fragment would fail it for
@@ -2440,6 +2442,95 @@ engine on the official configuration has not been run: that needs the ITB
 validator image (Docker), not downloaded here. Worth telling Sciensano: their
 release-8 type reports 12 errors on HealthDCAT-AP's own example. Not done: that
 is theirs to hear, not ours to file.</p>
+<h3 id="a-sixteenth-finding-no-attribute-node-and-no-used-entity-could-validate-on-an-activity">A sixteenth finding: no attribute node and no used entity could validate on an Activity</h3>
+<p>Found on 2026-11-27 while writing the next classes of ResHealth-DCAT-AP (a group
+of participants and an outcome, both entity-side, to hang on a study). Hand-built
+nodes on the fixture's data generating activity, against the merged shapes:</p>
+<table>
+<thead>
+<tr>
+<th>node on the activity</th>
+<th>result before</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dcterms:relation</code> to a <code>prov:Entity</code> (a qualitative attribute)</td>
+<td><code>ClassConstraint relation</code></td>
+</tr>
+<tr>
+<td><code>dcterms:relation</code> to a <code>qudt:Quantity</code> (a quantitative attribute)</td>
+<td>the class check passes, then the quantity shape's own results</td>
+</tr>
+<tr>
+<td><code>prov:used</code> to an entity (IRI)</td>
+<td><code>ClassConstraint used</code></td>
+</tr>
+<tr>
+<td><code>prov:generated</code> to an entity</td>
+<td>conforms</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Cause.</strong> dcat-ap-plus reuses one predicate URI for slots with different ranges
+(a sibling of the <code>dcterms:relation</code> collision of the fourth and fifth
+port bugs, and of linkml/linkml#3932): <code>dcterms:relation</code> is <code>has_qualitative_attribute</code>
+(<code>QualitativeAttribute</code>, <code>prov:Entity</code>) <strong>and</strong> <code>has_quantitative_attribute</code>
+(<code>QuantitativeAttribute</code>, <code>qudt:Quantity</code>); <code>prov:used</code> is <code>had_input_entity</code> and
+<code>evaluated_entity</code> (<code>prov:Entity</code>) <strong>and</strong> <code>realized_plan</code> (<code>prov:Plan</code>, single
+valued). LinkML emits one property shape per slot, and a value must satisfy all of
+them: a <code>dcterms:relation</code> value had to be a <code>prov:Entity</code> <em>and</em> a <code>qudt:Quantity</code>,
+a <code>prov:used</code> value a <code>prov:Entity</code> <em>and</em> a <code>prov:Plan</code>, and <code>realized_plan</code>'s
+<code>maxCount 1</code> capped the whole path, entities included. Exactly five (node shape,
+path) pairs are affected, found by listing every path with property shapes of
+different <code>sh:class</code> in the generated shapes: <code>dcterms:relation</code> on <code>prov:Activity</code>,
+<code>prov:Agent</code>, <code>prov:Entity</code> and <code>prov:SoftwareAgent</code>, and <code>prov:used</code> on
+<code>prov:Activity</code>. Neither the fixture nor the official example puts a value on
+either predicate (it would have failed), which is why nothing showed it. It also means the attribute pattern (attributes through
+<code>has_qualitative_attribute</code>) could not validate anywhere on the Activity side.</p>
+<p><strong>The fix, the fourth workaround</strong> (<code>merge_conflicting_class_constraints</code>): per
+node shape and path with property shapes of different <code>sh:class</code>, they become one
+property shape with <code>sh:or</code> over the classes. Each option keeps its own
+<code>sh:nodeKind</code> (a used entity must be an IRI, a plan may be a blank node), and a
+cardinality that belonged to one slot becomes a qualified count on that class
+(<code>realized_plan</code>: <code>sh:qualifiedValueShape [ sh:class prov:Plan ]</code> with
+<code>sh:qualifiedMaxCount 1</code>: at most one plan, any number of entities). It raises on
+any constraint it cannot combine and, like the others, when it finds nothing to
+change. The merged shape carries a neutral description instead of one slot's.
+Checked structurally against the previous file (blank-node labels ignored): 4
+node shapes of 114 differ, exactly those five property shapes and the one
+qualified count.</p>
+<p><strong>Result.</strong> Qualitative and quantitative attributes, used entities, one plan and
+several entities all conform; a <code>dcterms:relation</code> or <code>prov:used</code> value of neither
+kind, an entity as a blank node and two plans each add exactly one result
+(<code>Or relation</code>, <code>Or used</code>, <code>QualifiedMaxCount used</code>). <code>tests/test_shacl_validation.py</code>:
+three unit tests of the rewrite on tiny graphs and ten cases on the fixture.</p>
+<p><strong>Not done.</strong> Our own generated shapes alone still carry the conflicts (the merge
+repairs a copy); the upstream cause is dcat-ap-plus's shared <code>slot_uri</code>s, to be
+raised there.</p>
+<h3 id="a-seventeenth-finding-a-title-in-two-languages-was-refused-everywhere-outside-the-dataset">A seventeenth finding: a title in two languages was refused everywhere outside the dataset</h3>
+<p>Found on 2026-12-11 while writing a prototype French catalogue of studies and
+datasets from a profile built on this schema: every French or English text on a
+study or activity failed. LinkML has no type for language-tagged text, so
+<code>range: string</code> became <code>sh:datatype xsd:string</code>, which <code>"Suivi"@fr</code> (an
+<code>rdf:langString</code>) is not; and the single-valued <code>title</code> and <code>description</code> of 16
+node shapes (<code>prov:Entity</code>, <code>prov:Plan</code>, ...) also capped a text at one value, so
+two languages could not be written there at all. Datasets were never affected:
+their shapes are the official ones, which ask only for a literal.</p>
+<p><strong>The fix, the fifth workaround</strong> (<code>accept_language_tagged_text</code>): on our own
+shapes, <code>dct:title</code>, <code>dct:description</code> and <code>dcat:keyword</code> accept <code>xsd:string</code> or
+<code>rdf:langString</code> (<code>sh:or</code>), and <code>sh:maxCount 1</code> becomes <code>sh:uniqueLang true</code> plus
+"at most one value without a tag" (<code>sh:qualifiedMaxCount 1</code> on <code>xsd:string</code>): one
+title per language, one untagged title at most. Checked structurally against the
+previous file (line endings normalised): 17 node shapes of 108 differ, on
+<code>dct:title</code> and <code>dct:description</code> only. <code>tests/test_shacl_validation.py</code>: six
+cases on the fixture (two in one language, two untagged and a number still fail)
+and two unit tests.</p>
+<p><strong>Not done.</strong> <code>prov:value</code> (attribute values) stays a plain string. Only the merged
+shapes changed: the Python classes, the JSON Schema and the plain generated SHACL
+still hold one untagged string where a slot is single-valued, so bilingual data is
+written as RDF, not through them. The deeper fix would be a language-tagged text
+type in LinkML.</p>
 
 
 
